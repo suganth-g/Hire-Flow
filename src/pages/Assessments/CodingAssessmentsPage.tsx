@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { assessmentsApi } from '@/services/hireflowApi';
+import Editor from '@monaco-editor/react';
+import { codingApi, type CodeExecutionOutcome } from '@/services/hireflowApi';
 import { useToast } from '@/components/common/Toast';
-import { Search, Play, History, Code2, CheckCircle2, Clock } from 'lucide-react';
-
-const LANGUAGES = ['Java', 'Python', 'C', 'C++', 'JavaScript'];
+import { Search, Play, Send, History, Code2, CheckCircle2, Terminal } from 'lucide-react';
 
 export const CodingAssessmentsPage: React.FC = () => {
   const { toast } = useToast();
@@ -12,64 +11,94 @@ export const CodingAssessmentsPage: React.FC = () => {
 
   const [search, setSearch] = useState('');
   const [difficulty, setDifficulty] = useState('ALL');
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [language, setLanguage] = useState('Java');
-  const [sourceCode, setSourceCode] = useState(
-    'public class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        return new int[]{0, 1};\n    }\n}'
-  );
+  const [selectedProblemId, setSelectedProblemId] = useState<number | null>(null);
+  const [selectedLangId, setSelectedLangId] = useState<number | null>(null);
+  const [sourceCode, setSourceCode] = useState('');
+  const [customInput, setCustomInput] = useState('');
+  const [runOutput, setRunOutput] = useState<CodeExecutionOutcome | null>(null);
   const [activeTab, setActiveTab] = useState<'solve' | 'history'>('solve');
 
-  const { data: assessments = [], isLoading } = useQuery({
-    queryKey: ['assessments', difficulty, search],
-    queryFn: () => assessmentsApi.list({ difficulty, search }),
+  const { data: languages = [] } = useQuery({
+    queryKey: ['coding-languages'],
+    queryFn: codingApi.getLanguages,
   });
 
-  const activeAssessmentId = selectedId ?? assessments[0]?.id ?? null;
+  const { data: problems = [], isLoading } = useQuery({
+    queryKey: ['coding-problems', difficulty, search],
+    queryFn: () => codingApi.listProblems({ difficulty, search }),
+  });
+
+  const activeProblemId = selectedProblemId ?? problems[0]?.id ?? null;
+  const activeLang = languages.find((l) => l.id === selectedLangId) ?? languages[0] ?? null;
+
+  useEffect(() => {
+    if (activeLang && !sourceCode) {
+      setSourceCode(activeLang.defaultTemplate);
+    }
+  }, [activeLang, sourceCode]);
 
   const { data: detail } = useQuery({
-    queryKey: ['assessment-detail', activeAssessmentId],
-    queryFn: () => assessmentsApi.getById(activeAssessmentId!),
-    enabled: !!activeAssessmentId,
+    queryKey: ['coding-problem-detail', activeProblemId],
+    queryFn: () => codingApi.getProblem(activeProblemId!),
+    enabled: !!activeProblemId,
   });
 
-  const { data: history = [] } = useQuery({
-    queryKey: ['submission-history'],
-    queryFn: assessmentsApi.getHistory,
+  const { data: submissions = [] } = useQuery({
+    queryKey: ['coding-submissions'],
+    queryFn: codingApi.getSubmissions,
+  });
+
+  const runMutation = useMutation({
+    mutationFn: () => {
+      if (!activeProblemId || !activeLang) throw new Error('Select a problem and language');
+      return codingApi.runCode(activeProblemId, {
+        languageId: activeLang.id,
+        sourceCode,
+        customInput,
+      });
+    },
+    onSuccess: (res) => {
+      setRunOutput(res);
+      toast({ title: `Run: ${res.status}`, type: res.status === 'ACCEPTED' ? 'success' : 'info' });
+    },
+    onError: () => toast({ title: 'Execution failed', type: 'error' }),
   });
 
   const submitMutation = useMutation({
     mutationFn: () => {
-      const q = detail?.questions?.[0];
-      if (!activeAssessmentId || !q) {
-        throw new Error('No question selected');
-      }
-      return assessmentsApi.submitCode(activeAssessmentId, {
-        questionId: q.id,
-        language,
+      if (!activeProblemId || !activeLang) throw new Error('Select a problem and language');
+      return codingApi.submitCode(activeProblemId, {
+        languageId: activeLang.id,
         sourceCode,
-        timeSpentSeconds: 90,
       });
     },
     onSuccess: (res) => {
-      toast({ title: `Submitted! Score: ${res.score} (${res.passedCases}/${res.totalCases} passed)`, type: 'success' });
-      queryClient.invalidateQueries({ queryKey: ['submission-history'] });
+      toast({
+        title: `${res.verdict} (${res.passedCases}/${res.totalCases} passed)`,
+        type: res.verdict === 'ACCEPTED' ? 'success' : 'error',
+      });
+      queryClient.invalidateQueries({ queryKey: ['coding-submissions'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setActiveTab('history');
     },
-    onError: () => {
-      toast({ title: 'Submission failed. Please check your code and try again.', type: 'error' });
-    },
+    onError: () => toast({ title: 'Submission failed', type: 'error' }),
   });
 
-  const activeQuestion = detail?.questions?.[0];
+  const handleLanguageChange = (langId: number) => {
+    setSelectedLangId(langId);
+    const found = languages.find((l) => l.id === langId);
+    if (found) {
+      setSourceCode(found.defaultTemplate);
+    }
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-100">Coding Assessments</h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Solve algorithmic challenges, run isolated evaluations, and track your submission history
+          <h1 className="text-2xl font-bold text-slate-900">Coding Engine &amp; DSA Workspace</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Solve algorithmic problems with Monaco Editor and isolated sandbox execution
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -77,8 +106,8 @@ export const CodingAssessmentsPage: React.FC = () => {
             onClick={() => setActiveTab('solve')}
             className={`px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors ${
               activeTab === 'solve'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-200'
+                ? 'bg-blue-600 text-white'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
             }`}
           >
             <Code2 className="w-4 h-4" /> Workspace
@@ -87,34 +116,34 @@ export const CodingAssessmentsPage: React.FC = () => {
             onClick={() => setActiveTab('history')}
             className={`px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors ${
               activeTab === 'history'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-200'
+                ? 'bg-blue-600 text-white'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
             }`}
           >
-            <History className="w-4 h-4" /> Submissions ({history.length})
+            <History className="w-4 h-4" /> Submissions ({submissions.length})
           </button>
         </div>
       </div>
 
       {activeTab === 'solve' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left: Assessment List */}
+          {/* Left: Problem List */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="p-4 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-3">
+            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3">
               <div className="relative">
-                <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-3" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search assessments..."
-                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500"
+                  placeholder="Search DSA problems..."
+                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-white border border-slate-300 text-sm text-slate-900"
                 />
               </div>
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm text-slate-900"
               >
                 <option value="ALL">All Difficulties</option>
                 <option value="EASY">Easy</option>
@@ -125,30 +154,33 @@ export const CodingAssessmentsPage: React.FC = () => {
 
             <div className="space-y-2.5">
               {isLoading ? (
-                <div className="h-32 rounded-xl bg-zinc-900/60 border border-zinc-800 animate-pulse" />
+                <div className="h-32 rounded-xl bg-slate-100 animate-pulse" />
               ) : (
-                assessments.map((a) => (
+                problems.map((p) => (
                   <button
-                    key={a.id}
-                    onClick={() => setSelectedId(a.id)}
+                    key={p.id}
+                    onClick={() => {
+                      setSelectedProblemId(p.id);
+                      setRunOutput(null);
+                    }}
                     className={`w-full text-left p-4 rounded-xl border transition-colors ${
-                      activeAssessmentId === a.id
-                        ? 'bg-indigo-500/10 border-indigo-500/40'
-                        : 'bg-zinc-900/70 border-zinc-800 hover:border-zinc-700'
+                      activeProblemId === p.id
+                        ? 'bg-blue-50 border-blue-500'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-semibold text-zinc-100 text-sm">{a.title}</h3>
-                      <span className="text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">
-                        {a.difficulty}
+                      <h3 className="font-semibold text-slate-900 text-sm">{p.title}</h3>
+                      <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                        {p.difficulty}
                       </span>
                     </div>
-                    <p className="text-xs text-zinc-400 mt-1 line-clamp-2">{a.description}</p>
-                    <div className="flex items-center gap-3 mt-2 text-xs text-zinc-500">
-                      <span>{a.topic}</span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> {a.durationMinutes}m
-                      </span>
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {p.topics.map((t) => (
+                        <span key={t} className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                          {t}
+                        </span>
+                      ))}
                     </div>
                   </button>
                 ))
@@ -156,91 +188,139 @@ export const CodingAssessmentsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Question & Code Editor */}
+          {/* Right: Problem Description + Monaco Editor + Console */}
           <div className="lg:col-span-8 space-y-4">
-            {detail && activeQuestion ? (
+            {detail ? (
               <>
-                <div className="p-6 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-4">
+                <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-zinc-100">{activeQuestion.title}</h2>
-                    <span className="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                      {activeQuestion.points} pts
+                    <h2 className="text-lg font-bold text-slate-900">{detail.title}</h2>
+                    <span className="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-medium">
+                      {detail.difficulty}
                     </span>
                   </div>
-                  <p className="text-sm text-zinc-300 leading-relaxed">{activeQuestion.description}</p>
-                  {activeQuestion.inputExample && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800">
-                        <span className="text-zinc-500 block mb-1">Example Input</span>
-                        <code className="text-zinc-200">{activeQuestion.inputExample}</code>
-                      </div>
-                      <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800">
-                        <span className="text-zinc-500 block mb-1">Example Output</span>
-                        <code className="text-emerald-400">{activeQuestion.outputExample}</code>
-                      </div>
-                    </div>
+                  <p className="text-sm text-slate-700 leading-relaxed">{detail.description}</p>
+                  {detail.examples && (
+                    <pre className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 whitespace-pre-wrap">
+                      {detail.examples}
+                    </pre>
+                  )}
+                  {detail.constraints && (
+                    <p className="text-xs text-slate-500">
+                      <strong>Constraints:</strong> {detail.constraints}
+                    </p>
                   )}
                 </div>
 
-                <div className="p-4 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-3">
-                  <div className="flex items-center justify-between">
+                <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <select
-                      value={language}
-                      onChange={(e) => setLanguage(e.target.value)}
-                      className="px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-zinc-100"
+                      value={activeLang?.id ?? ''}
+                      onChange={(e) => handleLanguageChange(Number(e.target.value))}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900"
                     >
-                      {LANGUAGES.map((lang) => (
-                        <option key={lang} value={lang}>
-                          {lang}
+                      {languages.map((lang) => (
+                        <option key={lang.id} value={lang.id}>
+                          {lang.name} ({lang.version})
                         </option>
                       ))}
                     </select>
-                    <button
-                      onClick={() => submitMutation.mutate()}
-                      disabled={submitMutation.isPending}
-                      className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-sm font-medium text-white flex items-center gap-2"
-                    >
-                      <Play className="w-4 h-4" />
-                      {submitMutation.isPending ? 'Evaluating...' : 'Submit Solution'}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => runMutation.mutate()}
+                        disabled={runMutation.isPending}
+                        className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium text-slate-800 flex items-center gap-1.5"
+                      >
+                        <Play className="w-4 h-4" />
+                        {runMutation.isPending ? 'Running...' : 'Run Code'}
+                      </button>
+                      <button
+                        onClick={() => submitMutation.mutate()}
+                        disabled={submitMutation.isPending}
+                        className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-sm font-medium text-white flex items-center gap-1.5"
+                      >
+                        <Send className="w-4 h-4" />
+                        {submitMutation.isPending ? 'Submitting...' : 'Submit'}
+                      </button>
+                    </div>
                   </div>
-                  <textarea
-                    value={sourceCode}
-                    onChange={(e) => setSourceCode(e.target.value)}
-                    rows={12}
-                    className="w-full p-4 rounded-lg bg-zinc-950 border border-zinc-800 font-mono text-sm text-zinc-100 focus:outline-none focus:border-indigo-500"
-                  />
+
+                  <div className="border border-slate-200 rounded-lg overflow-hidden">
+                    <Editor
+                      height="360px"
+                      language={activeLang?.monacoId || 'java'}
+                      value={sourceCode}
+                      onChange={(val) => setSourceCode(val ?? '')}
+                      theme="vs"
+                      options={{
+                        minimap: { enabled: false },
+                        fontSize: 14,
+                        automaticLayout: true,
+                        scrollBeyondLastLine: false,
+                      }}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 block mb-1">Custom Input (stdin)</label>
+                      <textarea
+                        rows={3}
+                        value={customInput}
+                        onChange={(e) => setCustomInput(e.target.value)}
+                        placeholder="Optional custom input..."
+                        className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-300 font-mono text-xs text-slate-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 flex items-center gap-1 mb-1">
+                        <Terminal className="w-3.5 h-3.5" /> Console Output
+                      </label>
+                      <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-xs text-slate-800 min-h-[74px]">
+                        {runOutput ? (
+                          <div>
+                            <div className="font-semibold text-blue-700">{runOutput.status} ({runOutput.executionTimeMs}ms)</div>
+                            {runOutput.stdout && <pre className="mt-1 whitespace-pre-wrap">{runOutput.stdout}</pre>}
+                            {runOutput.stderr && <pre className="mt-1 text-red-600 whitespace-pre-wrap">{runOutput.stderr}</pre>}
+                            {runOutput.compileOutput && <pre className="mt-1 text-red-600 whitespace-pre-wrap">{runOutput.compileOutput}</pre>}
+                          </div>
+                        ) : (
+                          <span className="text-slate-400">Run your code to see output here.</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </>
             ) : (
-              <div className="p-8 rounded-xl bg-zinc-900/70 border border-zinc-800 text-center text-zinc-400">
-                Select an assessment to begin.
+              <div className="p-8 rounded-xl bg-white border border-slate-200 text-center text-slate-500">
+                Select a problem to begin coding.
               </div>
             )}
           </div>
         </div>
       ) : (
-        <div className="rounded-xl bg-zinc-900/70 border border-zinc-800 overflow-hidden">
-          {history.length === 0 ? (
-            <div className="p-8 text-center text-zinc-400 text-sm">
-              No submissions yet. Solve an assessment to see your history.
+        <div className="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          {submissions.length === 0 ? (
+            <div className="p-8 text-center text-slate-500 text-sm">
+              No submissions yet. Solve a problem to see your history.
             </div>
           ) : (
-            <div className="divide-y divide-zinc-800">
-              {history.map((sub) => (
+            <div className="divide-y divide-slate-200">
+              {submissions.map((sub) => (
                 <div key={sub.id} className="p-4 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                    <CheckCircle2 className={`w-5 h-5 ${sub.verdict === 'ACCEPTED' ? 'text-green-600' : 'text-amber-500'}`} />
                     <div>
-                      <p className="text-sm font-medium text-zinc-100">{sub.assessmentTitle}</p>
-                      <p className="text-xs text-zinc-400">
-                        {sub.language} • {sub.passedCases}/{sub.totalCases} test cases • {sub.executionTimeMs}ms
+                      <p className="text-sm font-medium text-slate-900">{sub.problemTitle}</p>
+                      <p className="text-xs text-slate-500">
+                        {sub.languageName} • {sub.passedCases}/{sub.totalCases} test cases • {sub.executionTimeMs}ms
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-sm font-bold text-indigo-400">{sub.score} pts</span>
-                    <p className="text-xs text-zinc-500">{sub.status}</p>
+                    <span className="text-sm font-bold text-blue-600">{sub.verdict}</span>
+                    <p className="text-xs text-slate-500">{sub.score} pts</p>
                   </div>
                 </div>
               ))}

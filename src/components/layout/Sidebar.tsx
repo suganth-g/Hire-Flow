@@ -41,7 +41,11 @@ interface NavGroup {
 const navGroups: NavGroup[] = [
   {
     title: 'OVERVIEW',
-    items: [{ label: 'Dashboard', to: '/', icon: LayoutDashboard }],
+    items: [
+      { label: 'Dashboard', to: '/', icon: LayoutDashboard },
+      { label: 'Analytics', to: '/analytics', icon: BarChart3 },
+      { label: 'Reports', to: '/reports', icon: FileBarChart },
+    ],
   },
   {
     title: 'RECRUITMENT',
@@ -49,16 +53,16 @@ const navGroups: NavGroup[] = [
       { label: 'Jobs', to: '/jobs', icon: Briefcase },
       { label: 'Candidates', to: '/candidates', icon: Users },
       { label: 'Applications', to: '/applications', icon: FileText },
-      { label: 'Interview Pipeline', to: '/pipeline', icon: GitBranch },
+      { label: 'ATS Pipeline', to: '/pipeline', icon: GitBranch },
     ],
   },
   {
     title: 'ASSESSMENTS',
     items: [
-      { label: 'Coding Assessments', to: '/assessments', icon: Code2 },
+      { label: 'Coding Workspace', to: '/assessments', icon: Code2 },
       { label: 'Question Bank', to: '/question-bank', icon: BookOpen },
       { label: 'Passed Programs', to: '/passed-programs', icon: CheckCircle2 },
-      { label: 'Coding Leaderboard', to: '/leaderboard', icon: Trophy },
+      { label: 'Leaderboard', to: '/leaderboard', icon: Trophy },
     ],
   },
   {
@@ -72,16 +76,9 @@ const navGroups: NavGroup[] = [
   {
     title: 'INTELLIGENCE',
     items: [
+      { label: 'AI Question Studio', to: '/ai/interview-assistant', icon: Bot },
       { label: 'AI Resume Analyzer', to: '/ai/resume-analyzer', icon: Sparkles },
-      { label: 'AI Interview Assistant', to: '/ai/interview-assistant', icon: Bot },
       { label: 'Skill Gap Analysis', to: '/ai/skill-gap', icon: Target },
-    ],
-  },
-  {
-    title: 'ANALYTICS',
-    items: [
-      { label: 'Recruitment Analytics', to: '/analytics', icon: BarChart3 },
-      { label: 'Reports', to: '/reports', icon: FileBarChart },
     ],
   },
   {
@@ -110,7 +107,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-xs lg:hidden"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
@@ -118,17 +115,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#30363D] bg-[#111827] transition-all duration-200 lg:static',
+          'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-200 bg-white transition-all duration-200 lg:static',
           collapsed ? 'w-[72px]' : 'w-64',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between px-4 border-b border-[#30363D]">
+        <div className="flex h-16 items-center justify-between px-4 border-b border-slate-200">
           <BrandLogo collapsed={collapsed} />
           <button
             onClick={onToggleCollapse}
-            className="hidden lg:flex h-7 w-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#1F2937] hover:text-[#F9FAFB] transition-colors cursor-pointer"
+            className="hidden lg:flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
@@ -136,7 +133,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
           <button
             onClick={onCloseMobile}
-            className="lg:hidden rounded-md p-1 text-[#9CA3AF] hover:bg-[#1F2937] hover:text-[#F9FAFB] cursor-pointer"
+            className="lg:hidden rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
             aria-label="Close sidebar"
           >
             <X className="h-5 w-5" />
@@ -144,11 +141,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Primary Navigation">
           {navGroups.map((group) => (
             <div key={group.title}>
               {!collapsed && (
-                <div className="px-3 mb-1.5 text-[10px] font-semibold tracking-wider text-[#9CA3AF]/70 uppercase">
+                <div className="px-3 mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
                   {group.title}
                 </div>
               )}
@@ -164,11 +161,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       title={collapsed ? item.label : undefined}
                       className={({ isActive }) =>
                         cn(
-                          'group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                          'group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
                           collapsed && 'justify-center px-2',
                           isActive
-                            ? 'bg-[#6366F1]/15 text-[#F9FAFB] border border-[#6366F1]/30'
-                            : 'text-[#9CA3AF] hover:bg-[#1F2937]/70 hover:text-[#F9FAFB] border border-transparent'
+                            ? 'bg-blue-50 text-blue-600 font-semibold'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         )
                       }
                     >
@@ -177,7 +174,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           <Icon
                             className={cn(
                               'h-4 w-4 shrink-0 transition-colors',
-                              isActive ? 'text-[#6366F1]' : 'text-[#9CA3AF] group-hover:text-[#F9FAFB]'
+                              isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-700'
                             )}
                           />
                           {!collapsed && <span className="truncate">{item.label}</span>}
@@ -193,10 +190,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Footer */}
         {!collapsed && (
-          <div className="border-t border-[#30363D] p-3">
-            <div className="rounded-lg bg-[#161B22] border border-[#30363D] p-2.5">
-              <p className="text-xs font-medium text-[#F9FAFB]">Enterprise Workspace</p>
-              <p className="text-[11px] text-[#9CA3AF] mt-0.5">Phase 1 UI Preview • v1.0</p>
+          <div className="border-t border-slate-200 p-3">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <p className="text-xs font-semibold text-slate-900">HireFlow Enterprise</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">Smart Hiring OS • v2.0</p>
             </div>
           </div>
         )}

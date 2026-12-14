@@ -9,7 +9,7 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   return (
     <div
       className={cn(
-        'rounded-xl border border-[#30363D] bg-[#161B22] shadow-sm',
+        'rounded-2xl border border-slate-200 bg-white shadow-xs',
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => {
   return (
     <div
-      className={cn('flex items-center justify-between px-5 py-4 border-b border-[#30363D]/70', className)}
+      className={cn('flex items-center justify-between px-6 py-4 border-b border-slate-100', className)}
       {...props}
     >
       {children}
@@ -40,7 +40,7 @@ export const CardContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   ...props
 }) => {
   return (
-    <div className={cn('p-5', className)} {...props}>
+    <div className={cn('p-6', className)} {...props}>
       {children}
     </div>
   );

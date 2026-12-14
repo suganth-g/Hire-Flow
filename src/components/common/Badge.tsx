@@ -12,13 +12,13 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const variants: Record<NonNullable<BadgeProps['variant']>, string> = {
-    default: 'bg-[#1F2937] text-[#F9FAFB] border-[#30363D]',
-    primary: 'bg-[#6366F1]/15 text-[#818CF8] border-[#6366F1]/30',
-    secondary: 'bg-[#8B5CF6]/15 text-[#A78BFA] border-[#8B5CF6]/30',
-    success: 'bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/30',
-    warning: 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30',
-    error: 'bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30',
-    outline: 'bg-transparent text-[#9CA3AF] border-[#30363D]',
+    default: 'bg-slate-100 text-slate-700 border-slate-200',
+    primary: 'bg-blue-50 text-blue-700 border-blue-200',
+    secondary: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    warning: 'bg-amber-50 text-amber-700 border-amber-200',
+    error: 'bg-red-50 text-red-700 border-red-200',
+    outline: 'bg-white text-slate-600 border-slate-200',
   };
 
   return (

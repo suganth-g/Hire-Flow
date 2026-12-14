@@ -87,10 +87,16 @@ public class UserService {
         return toResponse(user, profile);
     }
 
+    private static final java.util.Set<String> ALLOWED_AVATAR_EXT = java.util.Set.of(".png", ".jpg", ".jpeg", ".webp");
+    private static final java.util.Set<String> ALLOWED_RESUME_EXT = java.util.Set.of(".pdf", ".doc", ".docx");
+
     @Transactional
     public String uploadFile(String email, MultipartFile file, String type) {
         if (file.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "File must not be empty");
+        }
+        if (!"avatars".equals(type) && !"resumes".equals(type)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid upload type");
         }
         User user = getAuthenticatedUser(email);
         UserProfile profile = userProfileRepository.findByUserId(user.getId())
@@ -101,15 +107,23 @@ public class UserService {
                 });
 
         try {
-            Path targetDir = uploadDir.resolve(type);
-            Files.createDirectories(targetDir);
             String ext = "";
             String orig = file.getOriginalFilename();
             if (orig != null && orig.contains(".")) {
-                ext = orig.substring(orig.lastIndexOf("."));
+                ext = orig.substring(orig.lastIndexOf(".")).toLowerCase();
             }
+            java.util.Set<String> allowed = "avatars".equals(type) ? ALLOWED_AVATAR_EXT : ALLOWED_RESUME_EXT;
+            if (!allowed.contains(ext)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Unsupported file type: " + ext);
+            }
+
+            Path targetDir = uploadDir.resolve(type).normalize();
+            Files.createDirectories(targetDir);
             String filename = user.getId() + "-" + UUID.randomUUID() + ext;
-            Path targetPath = targetDir.resolve(filename);
+            Path targetPath = targetDir.resolve(filename).normalize();
+            if (!targetPath.startsWith(targetDir)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid file path");
+            }
             file.transferTo(targetPath);
 
             String relativeUrl = "/uploads/" + type + "/" + filename;

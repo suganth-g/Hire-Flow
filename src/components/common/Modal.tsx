@@ -44,29 +44,29 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
       <div
         className={cn(
-          'w-full rounded-xl border border-[#30363D] bg-[#161B22] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]',
+          'w-full rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden flex flex-col max-h-[90vh]',
           widths[maxWidth]
         )}
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex items-start justify-between px-5 py-4 border-b border-[#30363D]">
+        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-100">
           <div>
-            <h2 className="text-base font-semibold text-[#F9FAFB]">{title}</h2>
-            {description && <p className="text-xs text-[#9CA3AF] mt-0.5">{description}</p>}
+            <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+            {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1 text-[#9CA3AF] hover:bg-[#1F2937] hover:text-[#F9FAFB] transition-colors cursor-pointer"
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-5 overflow-y-auto">{children}</div>
+        <div className="p-6 overflow-y-auto">{children}</div>
       </div>
     </div>
   );

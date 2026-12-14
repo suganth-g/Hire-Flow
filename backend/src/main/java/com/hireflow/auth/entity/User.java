@@ -1,5 +1,6 @@
 package com.hireflow.auth.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hireflow.common.entity.BaseEntity;
 import jakarta.persistence.*;
 
@@ -17,6 +18,7 @@ public class User extends BaseEntity {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @JsonIgnore
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
@@ -29,9 +31,11 @@ public class User extends BaseEntity {
     @Column(name = "email_verified", nullable = false)
     private boolean emailVerified = false;
 
+    @JsonIgnore
     @Column(name = "verification_token")
     private String verificationToken;
 
+    @JsonIgnore
     @Column(name = "reset_token")
     private String resetToken;
 

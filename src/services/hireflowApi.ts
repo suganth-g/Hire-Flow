@@ -251,3 +251,249 @@ export const notificationsApi = {
     return res.data.data;
   },
 };
+
+// Phase 3 Coding Engine APIs
+export interface CodingLanguageDto {
+  id: number;
+  name: string;
+  monacoId: string;
+  version: string;
+  defaultTemplate: string;
+  timeLimitMs: number;
+  memoryLimitKb: number;
+}
+
+export interface CodingProblemSummary {
+  id: number;
+  slug: string;
+  title: string;
+  difficulty: string;
+  topics: string[];
+  timeLimitMs: number;
+  memoryLimitKb: number;
+}
+
+export interface CodingProblemDetail extends CodingProblemSummary {
+  description: string;
+  constraints?: string;
+  inputFormat?: string;
+  outputFormat?: string;
+  examples?: string;
+  hints?: string;
+  editorial?: string;
+  timeComplexity?: string;
+  spaceComplexity?: string;
+  publicTestCases: Array<{
+    id: number;
+    inputData: string;
+    expectedOutput: string;
+    isPublic: boolean;
+  }>;
+}
+
+export interface CodeExecutionOutcome {
+  status: string;
+  stdout: string;
+  stderr: string;
+  compileOutput?: string;
+  executionTimeMs: number;
+  memoryUsedKb: number;
+}
+
+export interface CodeSubmissionResult {
+  id: number;
+  problemId: number;
+  problemTitle: string;
+  languageName: string;
+  verdict: string;
+  score: number;
+  passedCases: number;
+  totalCases: number;
+  executionTimeMs: number;
+  memoryUsedKb: number;
+  compileOutput?: string;
+  stderr?: string;
+  createdAt: string;
+}
+
+export const codingApi = {
+  getLanguages: async (): Promise<CodingLanguageDto[]> => {
+    const res = await apiClient.get('/coding/languages');
+    return res.data.data;
+  },
+  listProblems: async (params?: { difficulty?: string; topic?: string; search?: string }): Promise<CodingProblemSummary[]> => {
+    const res = await apiClient.get('/coding/problems', { params });
+    return res.data.data;
+  },
+  getProblem: async (id: number): Promise<CodingProblemDetail> => {
+    const res = await apiClient.get(`/coding/problems/${id}`);
+    return res.data.data;
+  },
+  runCode: async (problemId: number, payload: { languageId: number; sourceCode: string; customInput?: string }): Promise<CodeExecutionOutcome> => {
+    const res = await apiClient.post(`/coding/problems/${problemId}/run`, payload);
+    return res.data.data;
+  },
+  submitCode: async (problemId: number, payload: { languageId: number; sourceCode: string }): Promise<CodeSubmissionResult> => {
+    const res = await apiClient.post(`/coding/problems/${problemId}/submit`, payload);
+    return res.data.data;
+  },
+  getSubmissions: async (): Promise<CodeSubmissionResult[]> => {
+    const res = await apiClient.get('/coding/submissions');
+    return res.data.data;
+  },
+  listContests: async () => {
+    const res = await apiClient.get('/coding/contests');
+    return res.data.data;
+  },
+  registerContest: async (id: number) => {
+    await apiClient.post(`/coding/contests/${id}/register`);
+  },
+  getLeaderboard: async () => {
+    const res = await apiClient.get('/coding/leaderboard');
+    return res.data.data;
+  },
+  getAnalytics: async () => {
+    const res = await apiClient.get('/coding/analytics');
+    return res.data.data;
+  },
+};
+
+// Phase 4 Real-Time Interview APIs
+export interface RoomTokenData {
+  token: string;
+  livekitUrl: string;
+  roomCode: string;
+  participantName: string;
+}
+
+export interface ChatMessageData {
+  id: number;
+  senderName: string;
+  senderEmail: string;
+  content: string;
+  messageType: string;
+  createdAt: string;
+}
+
+export const realtimeApi = {
+  createRoom: async (interviewId: number, type = 'TECHNICAL') => {
+    const res = await apiClient.post(`/interviews/${interviewId}/rooms?type=${type}`);
+    return res.data.data;
+  },
+  joinRoom: async (roomCode: string) => {
+    const res = await apiClient.post(`/interviews/rooms/${roomCode}/join`);
+    return res.data.data;
+  },
+  leaveRoom: async (roomCode: string) => {
+    await apiClient.post(`/interviews/rooms/${roomCode}/leave`);
+  },
+  getRoomToken: async (roomCode: string): Promise<RoomTokenData> => {
+    const res = await apiClient.get(`/interviews/rooms/${roomCode}/token`);
+    return res.data.data;
+  },
+  getMessages: async (interviewId: number): Promise<ChatMessageData[]> => {
+    const res = await apiClient.get(`/interviews/${interviewId}/messages`);
+    return res.data.data;
+  },
+  sendMessage: async (interviewId: number, content: string): Promise<ChatMessageData> => {
+    const res = await apiClient.post(`/interviews/${interviewId}/messages`, { content, messageType: 'TEXT' });
+    return res.data.data;
+  },
+  setRecordingConsent: async (interviewId: number, consented: boolean) => {
+    await apiClient.post(`/interviews/${interviewId}/recordings/consent`, { consented });
+  },
+  startRecording: async (interviewId: number) => {
+    const res = await apiClient.post(`/interviews/${interviewId}/recordings`);
+    return res.data.data;
+  },
+  submitScorecard: async (
+    interviewId: number,
+    payload: { overallScore: number; recommendation: string; strengths: string; weaknesses: string; writtenFeedback: string }
+  ) => {
+    const res = await apiClient.post(`/interviews/${interviewId}/scorecards`, payload);
+    return res.data.data;
+  },
+};
+
+// Phase 5 AI Intelligence APIs
+export interface AiGeneratedQuestionData {
+  id: number;
+  jobRole: string;
+  topic: string;
+  difficulty: string;
+  title: string;
+  description: string;
+  expectedAnswer: string;
+  evaluationRubric: string;
+  createdAt: string;
+}
+
+export const aiApi = {
+  getStatus: async (): Promise<{ configured: boolean; provider: string }> => {
+    const res = await apiClient.get('/ai/status');
+    return res.data.data;
+  },
+  generateSummary: async (interviewId: number) => {
+    const res = await apiClient.post(`/ai/interviews/${interviewId}/summary`);
+    return res.data.data;
+  },
+  analyzeSubmission: async (submissionId: number) => {
+    const res = await apiClient.post(`/ai/submissions/${submissionId}/analysis`);
+    return res.data.data;
+  },
+  generateQuestion: async (payload: { jobRole: string; topic: string; difficulty: string; language: string }): Promise<AiGeneratedQuestionData> => {
+    const res = await apiClient.post('/ai/questions/generate', payload);
+    return res.data.data;
+  },
+  listQuestions: async (): Promise<AiGeneratedQuestionData[]> => {
+    const res = await apiClient.get('/ai/questions');
+    return res.data.data;
+  },
+};
+
+// Phase 6 & Phase 7 APIs
+export const analyticsPhase6Api = {
+  getDashboard: async () => {
+    const res = await apiClient.get('/analytics/dashboard');
+    return res.data.data;
+  },
+  getFunnel: async () => {
+    const res = await apiClient.get('/analytics/recruitment/funnel');
+    return res.data.data;
+  },
+  getForecasts: async () => {
+    const res = await apiClient.get('/analytics/forecasts');
+    return res.data.data;
+  },
+  listRecommendations: async () => {
+    const res = await apiClient.get('/analytics/recommendations');
+    return res.data.data;
+  },
+  generateRecommendation: async () => {
+    const res = await apiClient.post('/analytics/recommendations/generate');
+    return res.data.data;
+  },
+  updateRecommendationStatus: async (id: number, status: string) => {
+    const res = await apiClient.put(`/analytics/recommendations/${id}/status`, { status });
+    return res.data.data;
+  },
+};
+
+export const enterpriseApi = {
+  listOrganizations: async () => {
+    const res = await apiClient.get('/organizations');
+    return res.data.data;
+  },
+  listJobs: async (organizationId = 1) => {
+    const res = await apiClient.get(`/jobs?organizationId=${organizationId}`);
+    return res.data.data;
+  },
+  createJob: async (payload: { title: string; description: string; department?: string; location?: string }) => {
+    const res = await apiClient.post('/jobs', payload);
+    return res.data.data;
+  },
+  listAuditLogs: async () => {
+    const res = await apiClient.get('/audit-logs');
+    return res.data.data;
+  },
+};

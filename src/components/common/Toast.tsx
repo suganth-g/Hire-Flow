@@ -40,22 +40,22 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           <div
             key={t.id}
             className={cn(
-              'pointer-events-auto flex items-start gap-3 rounded-xl border bg-[#161B22] p-3.5 shadow-xl transition-all',
-              t.type === 'success' && 'border-[#22C55E]/40',
-              t.type === 'error' && 'border-[#EF4444]/40',
-              t.type === 'info' && 'border-[#6366F1]/40'
+              'pointer-events-auto flex items-start gap-3 rounded-2xl border bg-white p-4 shadow-lg transition-all',
+              t.type === 'success' && 'border-emerald-200',
+              t.type === 'error' && 'border-red-200',
+              t.type === 'info' && 'border-blue-200'
             )}
           >
-            {t.type === 'success' && <CheckCircle2 className="h-4 w-4 text-[#22C55E] shrink-0 mt-0.5" />}
-            {t.type === 'error' && <AlertCircle className="h-4 w-4 text-[#EF4444] shrink-0 mt-0.5" />}
-            {t.type === 'info' && <Info className="h-4 w-4 text-[#6366F1] shrink-0 mt-0.5" />}
+            {t.type === 'success' && <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />}
+            {t.type === 'error' && <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />}
+            {t.type === 'info' && <Info className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-[#F9FAFB]">{t.title}</p>
-              {t.description && <p className="text-xs text-[#9CA3AF] mt-0.5">{t.description}</p>}
+              <p className="text-sm font-semibold text-slate-900">{t.title}</p>
+              {t.description && <p className="text-xs text-slate-500 mt-0.5">{t.description}</p>}
             </div>
             <button
               onClick={() => remove(t.id)}
-              className="text-[#9CA3AF] hover:text-[#F9FAFB] cursor-pointer"
+              className="text-slate-400 hover:text-slate-700 cursor-pointer"
               aria-label="Dismiss notification"
             >
               <X className="h-3.5 w-3.5" />
