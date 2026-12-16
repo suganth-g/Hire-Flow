@@ -1,0 +1,79 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hireflow_staging}
+      POSTGRES_USER: ${POSTGRES_USER:-hireflow_staging}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_staging}
+    volumes:
+      - pgdata_staging:/var/lib/postgresql/data
+    networks:
+      - staging_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hireflow_staging} -d ${POSTGRES_DB:-hireflow_staging}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - staging_internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: staging
+      APP_ENVIRONMENT: staging
+      APP_RELEASE_VERSION: ${APP_RELEASE_VERSION:-1.11.0-rc}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-hireflow_staging}
+      POSTGRES_USER: ${POSTGRES_USER:-hireflow_staging}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_staging}
+      JWT_SECRET: ${JWT_SECRET:-staging-jwt-secret-key-minimum-32-characters-long}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8081}
+      APP_REDIS_ENABLED: true
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+    networks:
+      - staging_internal
+      - staging_edge
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_API_BASE_URL: /api/v1
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8081:8080"
+    networks:
+      - staging_edge
+
+networks:
+  staging_internal:
+    driver: bridge
+    internal: true
+  staging_edge:
+    driver: bridge
+
+volumes:
+  pgdata_staging:

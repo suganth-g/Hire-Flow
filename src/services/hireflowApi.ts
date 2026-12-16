@@ -497,3 +497,526 @@ export const enterpriseApi = {
     return res.data.data;
   },
 };
+
+// Phase 11: Production Operations, Billing, Onboarding, Support, Monitoring, Analytics & Privacy APIs
+export interface SubscriptionPlanData {
+  id: number;
+  code: string;
+  name: string;
+  description: string;
+  monthlyPriceCents: number;
+  annualPriceCents: number;
+  currency: string;
+  maxUsers: number;
+  maxJobs: number;
+  maxCandidates: number;
+  maxInterviewsPerMonth: number;
+  maxAssessments: number;
+  maxAiCalls: number;
+  maxStorageMb: number;
+  features: string;
+  trialDays: number;
+  active: boolean;
+}
+
+export interface OrganizationSubscriptionData {
+  id: number;
+  organizationId: number;
+  organizationName: string;
+  planCode: string;
+  planName: string;
+  status: string;
+  billingCycle: string;
+  trialEndsAt?: string;
+  currentPeriodStart?: string;
+  currentPeriodEnd?: string;
+  gracePeriodEndsAt?: string;
+  cancelAtPeriodEnd: boolean;
+  maxUsers: number;
+  maxJobs: number;
+  maxCandidates: number;
+  maxInterviewsPerMonth: number;
+  maxAssessments: number;
+  maxAiCalls: number;
+  maxStorageMb: number;
+  gatewayConfigured: boolean;
+}
+
+export interface UsageSummaryData {
+  organizationId: number;
+  periodMonth: string;
+  planCode: string;
+  activeJobs: number;
+  maxJobs: number;
+  recruiterSeats: number;
+  maxUsers: number;
+  candidateRecords: number;
+  maxCandidates: number;
+  monthlyInterviews: number;
+  maxInterviewsPerMonth: number;
+  codingAssessments: number;
+  maxAssessments: number;
+  aiCalls: number;
+  maxAiCalls: number;
+  storageMb: number;
+  maxStorageMb: number;
+}
+
+export interface InvoiceData {
+  id: number;
+  invoiceNumber: string;
+  organizationId: number;
+  planCode: string;
+  amountCents: number;
+  currency: string;
+  status: string;
+  periodStart?: string;
+  periodEnd?: string;
+  dueAt?: string;
+  paidAt?: string;
+  lineItems?: string;
+  createdAt: string;
+}
+
+export interface PaymentTransactionData {
+  id: number;
+  organizationId: number;
+  planCode: string;
+  amountCents: number;
+  currency: string;
+  status: string;
+  provider: string;
+  providerPaymentId?: string;
+  idempotencyKey: string;
+  verified: boolean;
+  failureReason?: string;
+  createdAt: string;
+}
+
+export interface OnboardingStatusData {
+  hasOrganization: boolean;
+  organizationId?: number;
+  organizationName?: string;
+  organizationSlug?: string;
+  industry?: string;
+  website?: string;
+  companySize?: string;
+  timezone: string;
+  stagesConfig: string;
+  completed: boolean;
+  progressPercent: number;
+  checklist: Array<{ key: string; label: string; done: boolean; actionPath: string }>;
+}
+
+export interface TeamInvitationData {
+  id: number;
+  organizationId: number;
+  email: string;
+  role: string;
+  token: string;
+  status: string;
+  expiresAt: string;
+  acceptedAt?: string;
+  createdAt: string;
+}
+
+export interface OrgMemberData {
+  id: number;
+  userId: number;
+  fullName: string;
+  email: string;
+  role: string;
+  status: string;
+  joinedAt: string;
+}
+
+export interface SupportTicketData {
+  id: number;
+  ticketNumber: string;
+  organizationId: number;
+  organizationName: string;
+  createdByEmail?: string;
+  assignedToEmail?: string;
+  category: string;
+  subject: string;
+  description: string;
+  priority: string;
+  status: string;
+  resolvedAt?: string;
+  closedAt?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface SupportMessageData {
+  id: number;
+  ticketId: number;
+  senderEmail: string;
+  messageBody: string;
+  internalNote: boolean;
+  attachmentName?: string;
+  attachmentUrl?: string;
+  attachmentSizeBytes?: number;
+  createdAt: string;
+}
+
+export interface ServiceProbeData {
+  serviceName: string;
+  status: string;
+  latencyMs: number;
+  details: string;
+  checkedAt: string;
+}
+
+export interface SystemHealthDashboardData {
+  overallStatus: string;
+  environment: string;
+  releaseVersion: string;
+  openIncidents: number;
+  activeWebSocketConnections: number;
+  activeInterviewRooms: number;
+  jvm: {
+    usedMemoryMb: number;
+    maxMemoryMb: number;
+    availableProcessors: number;
+    systemLoadAverage: number;
+    uptimeSeconds: number;
+  };
+  services: ServiceProbeData[];
+  checkedAt: string;
+}
+
+export interface IncidentData {
+  id: number;
+  incidentKey: string;
+  title: string;
+  description: string;
+  severity: string;
+  status: string;
+  ownerEmail?: string;
+  customerImpact?: string;
+  recoveryActions?: string;
+  postIncidentReport?: string;
+  resolvedAt?: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReleaseData {
+  id: number;
+  version: string;
+  environment: string;
+  gitSha?: string;
+  status: string;
+  smokeTestPassed: boolean;
+  notes?: string;
+  deployedBy: string;
+  deployedAt: string;
+}
+
+export const subscriptionApi = {
+  listPlans: async (): Promise<SubscriptionPlanData[]> => {
+    const res = await apiClient.get('/subscriptions/plans');
+    return res.data.data;
+  },
+  updatePlan: async (code: string, payload: Partial<SubscriptionPlanData>): Promise<SubscriptionPlanData> => {
+    const res = await apiClient.put(`/subscriptions/plans/${code}`, payload);
+    return res.data.data;
+  },
+  getCurrent: async (organizationId?: number): Promise<OrganizationSubscriptionData> => {
+    const res = await apiClient.get('/subscriptions', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  startTrial: async (planCode: string, organizationId?: number): Promise<OrganizationSubscriptionData> => {
+    const res = await apiClient.post('/subscriptions/trial', { planCode, organizationId });
+    return res.data.data;
+  },
+  getUsage: async (organizationId?: number): Promise<UsageSummaryData> => {
+    const res = await apiClient.get('/subscriptions/usage', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  cancel: async (organizationId?: number, immediate = false): Promise<OrganizationSubscriptionData> => {
+    const res = await apiClient.post('/subscriptions/cancel', { organizationId, immediate });
+    return res.data.data;
+  },
+};
+
+export const billingApi = {
+  checkout: async (payload: {
+    organizationId?: number;
+    planCode: string;
+    billingCycle: string;
+    idempotencyKey?: string;
+  }) => {
+    const res = await apiClient.post('/billing/checkout', payload);
+    return res.data.data;
+  },
+  listInvoices: async (organizationId?: number): Promise<InvoiceData[]> => {
+    const res = await apiClient.get('/billing/invoices', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  listTransactions: async (organizationId?: number): Promise<PaymentTransactionData[]> => {
+    const res = await apiClient.get('/billing/transactions', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+};
+
+export const onboardingApi = {
+  registerOrganization: async (payload: {
+    name: string;
+    industry?: string;
+    website?: string;
+    companySize?: string;
+    timezone?: string;
+    initialPlanCode?: string;
+  }): Promise<OnboardingStatusData> => {
+    const res = await apiClient.post('/onboarding/register-organization', payload);
+    return res.data.data;
+  },
+  getStatus: async (organizationId?: number): Promise<OnboardingStatusData> => {
+    const res = await apiClient.get('/onboarding/status', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  updateSettings: async (payload: {
+    organizationId?: number;
+    industry?: string;
+    website?: string;
+    companySize?: string;
+    timezone?: string;
+    stagesConfig?: string;
+  }): Promise<OnboardingStatusData> => {
+    const res = await apiClient.put('/onboarding/settings', payload);
+    return res.data.data;
+  },
+  complete: async (organizationId?: number): Promise<OnboardingStatusData> => {
+    const res = await apiClient.post('/onboarding/complete', { organizationId });
+    return res.data.data;
+  },
+  listMembers: async (organizationId?: number): Promise<OrgMemberData[]> => {
+    const res = await apiClient.get('/onboarding/members', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  listInvitations: async (organizationId?: number): Promise<TeamInvitationData[]> => {
+    const res = await apiClient.get('/onboarding/invitations', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  createInvitation: async (payload: { organizationId?: number; email: string; role: string }): Promise<TeamInvitationData> => {
+    const res = await apiClient.post('/onboarding/invitations', payload);
+    return res.data.data;
+  },
+  acceptInvitation: async (token: string): Promise<OrgMemberData> => {
+    const res = await apiClient.post(`/onboarding/invitations/${encodeURIComponent(token)}/accept`);
+    return res.data.data;
+  },
+  revokeInvitation: async (id: number): Promise<void> => {
+    await apiClient.delete(`/onboarding/invitations/${id}`);
+  },
+};
+
+export const supportApi = {
+  listTickets: async (params?: { status?: string; priority?: string; search?: string }): Promise<SupportTicketData[]> => {
+    const res = await apiClient.get('/support/tickets', { params });
+    return res.data.data;
+  },
+  createTicket: async (payload: {
+    organizationId?: number;
+    category: string;
+    subject: string;
+    description: string;
+    priority: string;
+  }): Promise<SupportTicketData> => {
+    const res = await apiClient.post('/support/tickets', payload);
+    return res.data.data;
+  },
+  updateTicket: async (id: number, payload: { status?: string; priority?: string; assignedToEmail?: string }): Promise<SupportTicketData> => {
+    const res = await apiClient.put(`/support/tickets/${id}`, payload);
+    return res.data.data;
+  },
+  listMessages: async (ticketId: number): Promise<SupportMessageData[]> => {
+    const res = await apiClient.get(`/support/tickets/${ticketId}/messages`);
+    return res.data.data;
+  },
+  addMessage: async (ticketId: number, payload: { messageBody: string; internalNote?: boolean }): Promise<SupportMessageData> => {
+    const res = await apiClient.post(`/support/tickets/${ticketId}/messages`, payload);
+    return res.data.data;
+  },
+  uploadAttachment: async (ticketId: number, file: File, note?: string): Promise<SupportMessageData> => {
+    const form = new FormData();
+    form.append('file', file);
+    if (note) form.append('note', note);
+    const res = await apiClient.post(`/support/tickets/${ticketId}/attachments`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data.data;
+  },
+  downloadAttachment: async (urlPath: string, fileName: string) => {
+    const relative = urlPath.replace(/^\/api\/v1/, '');
+    const res = await apiClient.get(relative, { responseType: 'blob' });
+    const url = URL.createObjectURL(res.data);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+};
+
+export const platformOpsApi = {
+  getHealth: async (record = false): Promise<SystemHealthDashboardData> => {
+    const res = await apiClient.get('/platform/health', { params: { record } });
+    return res.data.data;
+  },
+  getMetrics: async () => {
+    const res = await apiClient.get('/platform/metrics');
+    return res.data.data;
+  },
+  listIncidents: async (): Promise<IncidentData[]> => {
+    const res = await apiClient.get('/platform/incidents');
+    return res.data.data;
+  },
+  createIncident: async (payload: { title: string; description: string; severity: string; customerImpact?: string }): Promise<IncidentData> => {
+    const res = await apiClient.post('/platform/incidents', payload);
+    return res.data.data;
+  },
+  updateIncident: async (id: number, payload: { status?: string; severity?: string; ownerEmail?: string; recoveryActions?: string; postIncidentReport?: string }): Promise<IncidentData> => {
+    const res = await apiClient.put(`/platform/incidents/${id}`, payload);
+    return res.data.data;
+  },
+  getIncidentEvents: async (id: number) => {
+    const res = await apiClient.get(`/platform/incidents/${id}/events`);
+    return res.data.data;
+  },
+  addIncidentEvent: async (id: number, payload: { eventType: string; notes: string }) => {
+    const res = await apiClient.post(`/platform/incidents/${id}/events`, payload);
+    return res.data.data;
+  },
+  listReleases: async (): Promise<ReleaseData[]> => {
+    const res = await apiClient.get('/platform/releases');
+    return res.data.data;
+  },
+  recordRelease: async (payload: { version: string; environment: string; gitSha?: string; notes?: string }): Promise<ReleaseData> => {
+    const res = await apiClient.post('/platform/releases', payload);
+    return res.data.data;
+  },
+  runSmokeTest: async (id: number): Promise<ReleaseData> => {
+    const res = await apiClient.post(`/platform/releases/${id}/smoke-test`);
+    return res.data.data;
+  },
+  rollbackRelease: async (id: number, reason: string): Promise<ReleaseData> => {
+    const res = await apiClient.post(`/platform/releases/${id}/rollback`, { reason });
+    return res.data.data;
+  },
+  getAnalytics: async (params?: { organizationId?: number; startDate?: string; endDate?: string }) => {
+    const res = await apiClient.get('/platform/analytics', { params });
+    return res.data.data;
+  },
+  getAdminOverview: async () => {
+    const res = await apiClient.get('/platform/admin/overview');
+    return res.data.data;
+  },
+  listAdminUsers: async () => {
+    const res = await apiClient.get('/platform/admin/users');
+    return res.data.data;
+  },
+  updateUserStatus: async (id: number, status: string) => {
+    const res = await apiClient.put(`/platform/admin/users/${id}/status`, { status });
+    return res.data.data;
+  },
+  listAdminOrganizations: async () => {
+    const res = await apiClient.get('/platform/admin/organizations');
+    return res.data.data;
+  },
+  updateOrgStatus: async (id: number, status: string) => {
+    const res = await apiClient.put(`/platform/admin/organizations/${id}/status`, { status });
+    return res.data.data;
+  },
+};
+
+export const privacyApi = {
+  listConsents: async () => {
+    const res = await apiClient.get('/privacy/consents');
+    return res.data.data;
+  },
+  recordConsent: async (payload: { consentType: string; policyVersion: string; accepted: boolean; organizationId?: number }) => {
+    const res = await apiClient.post('/privacy/consents', payload);
+    return res.data.data;
+  },
+  listExports: async () => {
+    const res = await apiClient.get('/privacy/export-requests');
+    return res.data.data;
+  },
+  requestExport: async (exportFormat = 'JSON', organizationId?: number) => {
+    const res = await apiClient.post('/privacy/export-requests', { exportFormat, organizationId });
+    return res.data.data;
+  },
+  downloadExport: async (id: number) => {
+    const res = await apiClient.get(`/privacy/export-requests/${id}/download`, { responseType: 'blob' });
+    const url = URL.createObjectURL(res.data);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `hireflow-data-export-${id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+  listDeletions: async () => {
+    const res = await apiClient.get('/privacy/deletion-requests');
+    return res.data.data;
+  },
+  requestDeletion: async (payload: { confirmationPhrase: string; currentPassword: string; reason?: string }) => {
+    const res = await apiClient.post('/privacy/deletion-requests', payload);
+    return res.data.data;
+  },
+  executeDeletion: async (id: number) => {
+    const res = await apiClient.post(`/privacy/deletion-requests/${id}/execute`);
+    return res.data.data;
+  },
+  getRetention: async (organizationId?: number) => {
+    const res = await apiClient.get('/privacy/retention', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  updateRetention: async (payload: {
+    organizationId?: number;
+    candidateRetentionDays: number;
+    recordingRetentionDays: number;
+    auditLogRetentionDays: number;
+    legalHoldEnabled: boolean;
+  }) => {
+    const res = await apiClient.put('/privacy/retention', payload);
+    return res.data.data;
+  },
+  getAccessHistory: async () => {
+    const res = await apiClient.get('/privacy/access-history');
+    return res.data.data;
+  },
+};
+
+export interface CandidateApplicationData {
+  id: number;
+  jobId: number;
+  jobTitle: string;
+  organizationId: number;
+  candidateId: number;
+  candidateName: string;
+  candidateEmail: string;
+  stage: string;
+  notes?: string;
+  appliedAt: string;
+  location?: string;
+  skills?: string;
+}
+
+export const applicationsApi = {
+  list: async (organizationId?: number): Promise<CandidateApplicationData[]> => {
+    const res = await apiClient.get('/applications', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  apply: async (jobId: number, notes?: string) => {
+    const res = await apiClient.post('/applications', { jobId, notes });
+    return res.data.data;
+  },
+  updateStage: async (id: number, stage: string) => {
+    const res = await apiClient.put(`/applications/${id}/stage`, { stage });
+    return res.data.data;
+  },
+};

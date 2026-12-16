@@ -1,56 +1,61 @@
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
 import { Avatar } from '@/components/common/Avatar';
-import { mockCandidates } from '@/data/mockCandidates';
-import type { CandidateStatus } from '@/types';
+import { applicationsApi } from '@/services/hireflowApi';
 
-const stages: { title: string; statuses: CandidateStatus[]; color: string }[] = [
-  { title: 'Applied', statuses: ['Applied'], color: 'border-t-[#6366F1]' },
-  { title: 'Shortlisted', statuses: ['Shortlisted'], color: 'border-t-[#8B5CF6]' },
-  { title: 'Assessment', statuses: ['Assessment Pending'], color: 'border-t-[#F59E0B]' },
-  { title: 'Interview', statuses: ['Interview Scheduled'], color: 'border-t-[#3B82F6]' },
-  { title: 'Selected', statuses: ['Selected'], color: 'border-t-[#22C55E]' },
+const stages = [
+  { title: 'Applied', keys: ['APPLIED'], color: 'border-t-blue-600' },
+  { title: 'Shortlisted', keys: ['SHORTLISTED'], color: 'border-t-indigo-600' },
+  { title: 'Assessment', keys: ['ASSESSMENT'], color: 'border-t-amber-500' },
+  { title: 'Interview', keys: ['INTERVIEW'], color: 'border-t-sky-600' },
+  { title: 'Selected', keys: ['SELECTED', 'OFFER'], color: 'border-t-emerald-600' },
 ];
 
 export const PipelinePage: React.FC = () => {
+  const { data: applications = [] } = useQuery({
+    queryKey: ['pipeline-applications'],
+    queryFn: () => applicationsApi.list(),
+  });
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#F9FAFB]">Interview Pipeline</h1>
-        <p className="text-sm text-[#9CA3AF] mt-1">
-          Visual Kanban overview of candidates across hiring stages.
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Interview Pipeline</h1>
+        <p className="text-sm text-slate-500 mt-1">
+          Visual ATS Kanban board backed by PostgreSQL candidate application stages.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4">
         {stages.map((stage) => {
-          const items = mockCandidates.filter((c) => stage.statuses.includes(c.status));
+          const items = applications.filter((a) => stage.keys.includes(a.stage));
           return (
             <Card key={stage.title} className={`border-t-2 ${stage.color}`}>
               <CardHeader className="py-3 px-4">
-                <span className="text-xs font-semibold text-[#F9FAFB]">{stage.title}</span>
+                <span className="text-xs font-semibold text-slate-900">{stage.title}</span>
                 <Badge variant="default">{items.length}</Badge>
               </CardHeader>
               <CardContent className="p-3 space-y-2.5">
-                {items.map((c) => (
-                  <div
-                    key={c.id}
-                    className="rounded-lg border border-[#30363D] bg-[#0D1117] p-3 space-y-2"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Avatar name={c.name} size="sm" />
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#F9FAFB] truncate">{c.name}</p>
-                        <p className="text-[11px] text-[#9CA3AF] truncate">{c.role}</p>
+                {items.length === 0 ? (
+                  <p className="text-[11px] text-slate-400 text-center py-4">No candidates in stage</p>
+                ) : (
+                  items.map((c) => (
+                    <div
+                      key={c.id}
+                      className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Avatar name={c.candidateName} size="sm" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-slate-900 truncate">{c.candidateName}</p>
+                          <p className="text-[11px] text-slate-500 truncate">{c.jobTitle}</p>
+                        </div>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-[#22C55E] font-medium">{c.matchScore}% match</span>
-                      <span className="text-[#9CA3AF]">{c.experienceYears}y exp</span>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </CardContent>
             </Card>
           );

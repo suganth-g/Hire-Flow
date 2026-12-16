@@ -8,4 +8,5 @@ import java.util.List;
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     List<AuditLog> findTop50ByOrderByCreatedAtDesc();
     List<AuditLog> findTop50ByOrganizationIdOrderByCreatedAtDesc(Long organizationId);
+    List<AuditLog> findTop50ByActorEmailOrderByCreatedAtDesc(String actorEmail);
 }

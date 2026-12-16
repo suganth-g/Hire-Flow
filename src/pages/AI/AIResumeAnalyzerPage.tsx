@@ -1,93 +1,100 @@
-import React, { useState } from 'react';
-import { Upload, Sparkles, CheckCircle2 } from 'lucide-react';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Upload, CheckCircle2, FileText } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { useToast } from '@/components/common/Toast';
+import { aiApi, usersApi } from '@/services/hireflowApi';
 
 export const AIResumeAnalyzerPage: React.FC = () => {
-  const [fileName, setFileName] = useState('Aarav_Mehta_Resume_2026.pdf');
-  const [analyzed, setAnalyzed] = useState(true);
   const { toast } = useToast();
 
-  const handleAnalyze = () => {
-    setAnalyzed(true);
-    toast({
-      title: 'Resume Analyzed (Mock AI)',
-      description: `Extracted skills and job match score for ${fileName}.`,
-      type: 'success',
-    });
+  const { data: profile } = useQuery({
+    queryKey: ['user-profile'],
+    queryFn: usersApi.getMe,
+  });
+
+  const { data: aiStatus } = useQuery({
+    queryKey: ['ai-status'],
+    queryFn: aiApi.getStatus,
+  });
+
+  const skills = (profile?.technicalSkills || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await usersApi.uploadResume(file);
+      toast({ title: 'Resume uploaded securely', type: 'success' });
+    } catch {
+      toast({ title: 'Unsupported file type (.pdf, .doc, .docx only)', type: 'error' });
+    }
   };
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#F9FAFB]">AI Resume Analyzer</h1>
-        <p className="text-sm text-[#9CA3AF] mt-1">
-          Upload a candidate resume to extract skills, experience summary, and job match score.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">AI Resume &amp; Profile Analyzer</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Upload your resume and review parsed technical skills stored on your HireFlow profile.
+          </p>
+        </div>
+        <Badge variant={aiStatus?.configured ? 'success' : 'warning'}>
+          {aiStatus?.configured ? 'LLM Provider Connected' : 'Fallback Mode (Set AI_API_KEY)'}
+        </Badge>
       </div>
 
       <Card>
         <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#6366F1]/15 border border-[#6366F1]/30">
-              <Upload className="h-5 w-5 text-[#6366F1]" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 border border-blue-200">
+              <FileText className="h-5 w-5 text-blue-600" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-[#F9FAFB]">{fileName}</p>
-              <p className="text-xs text-[#9CA3AF]">PDF or DOCX • Mock AI Parser Ready</p>
+              <p className="text-sm font-semibold text-slate-900">
+                {profile?.resumeUrl ? `Uploaded: ${profile.resumeUrl}` : 'No resume uploaded yet'}
+              </p>
+              <p className="text-xs text-slate-500">Accepted formats: PDF, DOC, DOCX (max 10MB)</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setFileName('Elena_Rostova_CV_2026.pdf')}
-            >
-              Switch Sample
-            </Button>
-            <Button size="sm" onClick={handleAnalyze}>
-              <Sparkles className="h-4 w-4" />
-              Analyze Resume
-            </Button>
-          </div>
+          <label className="cursor-pointer">
+            <input type="file" accept=".pdf,.doc,.docx" className="hidden" onChange={handleResumeUpload} />
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+              <Upload className="h-3.5 w-3.5" /> Upload Resume
+            </span>
+          </label>
         </CardContent>
       </Card>
 
-      {analyzed && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Card>
-            <CardHeader>
-              <span className="text-sm font-semibold text-[#F9FAFB]">Job Matching Score</span>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center justify-center py-6">
-              <div className="text-4xl font-bold text-[#22C55E]">94%</div>
-              <p className="text-xs text-[#9CA3AF] mt-1">Strong match for Senior Frontend Engineer</p>
-            </CardContent>
-          </Card>
-
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <span className="text-sm font-semibold text-[#F9FAFB]">Extracted Skills & Summary</span>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-xs text-[#9CA3AF] leading-relaxed">
-                6+ years of experience building enterprise React & TypeScript applications, leading design system migrations, and optimizing Core Web Vitals.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {['React (6y)', 'TypeScript (5y)', 'Next.js (4y)', 'Tailwind CSS', 'GraphQL', 'CI/CD'].map(
-                  (skill) => (
-                    <Badge key={skill} variant="primary">
-                      <CheckCircle2 className="h-3 w-3" /> {skill}
-                    </Badge>
-                  )
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      <Card>
+        <CardHeader>
+          <span className="text-sm font-semibold text-slate-900">Profile Technical Skills</span>
+          <Button size="sm" variant="secondary" onClick={() => window.location.assign('/settings')}>
+            Edit Skills in Settings
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {skills.length === 0 ? (
+            <p className="text-xs text-slate-500">
+              No technical skills configured on your profile yet. Add comma-separated skills in Settings.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {skills.map((skill) => (
+                <Badge key={skill} variant="primary">
+                  <CheckCircle2 className="h-3 w-3" /> {skill}
+                </Badge>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 };

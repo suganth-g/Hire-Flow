@@ -23,6 +23,11 @@ import { AnalyticsPage } from '@/pages/Analytics/AnalyticsPage';
 import { ReportsPage } from '@/pages/Analytics/ReportsPage';
 import { NotificationsPage } from '@/pages/Settings/NotificationsPage';
 import { SettingsPage } from '@/pages/Settings/SettingsPage';
+import { OrganizationOnboardingPage } from '@/pages/Enterprise/OrganizationOnboardingPage';
+import { BillingSubscriptionsPage } from '@/pages/Enterprise/BillingSubscriptionsPage';
+import { SupportCenterPage } from '@/pages/Enterprise/SupportCenterPage';
+import { PrivacyGovernancePage } from '@/pages/Enterprise/PrivacyGovernancePage';
+import { PlatformAdminConsolePage } from '@/pages/Platform/PlatformAdminConsolePage';
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -31,26 +36,31 @@ export const AppRoutes: React.FC = () => {
       <Route path="/register" element={<RegisterPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/jobs" element={<JobsPage />} />
-        <Route path="/candidates" element={<CandidatesPage />} />
-        <Route path="/applications" element={<ApplicationsPage />} />
-        <Route path="/pipeline" element={<PipelinePage />} />
-        <Route path="/assessments" element={<CodingAssessmentsPage />} />
-        <Route path="/question-bank" element={<QuestionBankPage />} />
-        <Route path="/passed-programs" element={<PassedProgramsPage />} />
-        <Route path="/leaderboard" element={<LeaderboardPage />} />
-        <Route path="/interviews" element={<InterviewsPage />} />
-        <Route path="/live-interviews" element={<LiveInterviewsPage />} />
-        <Route path="/feedback" element={<FeedbackPage />} />
-        <Route path="/ai/resume-analyzer" element={<AIResumeAnalyzerPage />} />
-        <Route path="/ai/interview-assistant" element={<AIInterviewAssistantPage />} />
-        <Route path="/ai/skill-gap" element={<SkillGapAnalysisPage />} />
-        <Route path="/analytics" element={<AnalyticsPage />} />
-        <Route path="/reports" element={<ReportsPage />} />
-        <Route path="/notifications" element={<NotificationsPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/jobs" element={<JobsPage />} />
+          <Route path="/candidates" element={<CandidatesPage />} />
+          <Route path="/applications" element={<ApplicationsPage />} />
+          <Route path="/pipeline" element={<PipelinePage />} />
+          <Route path="/assessments" element={<CodingAssessmentsPage />} />
+          <Route path="/question-bank" element={<QuestionBankPage />} />
+          <Route path="/passed-programs" element={<PassedProgramsPage />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route path="/interviews" element={<InterviewsPage />} />
+          <Route path="/live-interviews" element={<LiveInterviewsPage />} />
+          <Route path="/feedback" element={<FeedbackPage />} />
+          <Route path="/ai/resume-analyzer" element={<AIResumeAnalyzerPage />} />
+          <Route path="/ai/interview-assistant" element={<AIInterviewAssistantPage />} />
+          <Route path="/ai/skill-gap" element={<SkillGapAnalysisPage />} />
+          <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/onboarding" element={<OrganizationOnboardingPage />} />
+          <Route path="/billing" element={<BillingSubscriptionsPage />} />
+          <Route path="/support" element={<SupportCenterPage />} />
+          <Route path="/privacy" element={<PrivacyGovernancePage />} />
+          <Route path="/admin" element={<PlatformAdminConsolePage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Route>
     </Routes>

@@ -23,14 +23,21 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
+  Building2,
+  CreditCard,
+  LifeBuoy,
+  ShieldCheck,
+  Activity,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
+import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/utils/cn';
 
 interface NavItem {
   label: string;
   to: string;
   icon: React.ComponentType<{ className?: string }>;
+  roles?: string[];
 }
 
 interface NavGroup {
@@ -82,6 +89,16 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    title: 'ENTERPRISE OPS',
+    items: [
+      { label: 'Org Onboarding', to: '/onboarding', icon: Building2 },
+      { label: 'Billing & Plans', to: '/billing', icon: CreditCard },
+      { label: 'Support Center', to: '/support', icon: LifeBuoy },
+      { label: 'Privacy & Data', to: '/privacy', icon: ShieldCheck },
+      { label: 'Platform Console', to: '/admin', icon: Activity, roles: ['ADMIN'] },
+    ],
+  },
+  {
     title: 'SYSTEM',
     items: [
       { label: 'Notifications', to: '/notifications', icon: Bell },
@@ -103,6 +120,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen,
   onCloseMobile,
 }) => {
+  const { user } = useAuth();
+  const userRoles = user?.roles ?? [];
+
   return (
     <>
       {mobileOpen && (
@@ -120,7 +140,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
-        {/* Brand Header */}
         <div className="flex h-16 items-center justify-between px-4 border-b border-slate-200">
           <BrandLogo collapsed={collapsed} />
           <button
@@ -140,60 +159,65 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
-        {/* Navigation Groups */}
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Primary Navigation">
-          {navGroups.map((group) => (
-            <div key={group.title}>
-              {!collapsed && (
-                <div className="px-3 mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                  {group.title}
+          {navGroups.map((group) => {
+            const visibleItems = group.items.filter(
+              (item) => !item.roles || item.roles.some((r) => userRoles.includes(r))
+            );
+            if (visibleItems.length === 0) return null;
+
+            return (
+              <div key={group.title}>
+                {!collapsed && (
+                  <div className="px-3 mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                    {group.title}
+                  </div>
+                )}
+                <div className="space-y-0.5">
+                  {visibleItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        end={item.to === '/'}
+                        onClick={onCloseMobile}
+                        title={collapsed ? item.label : undefined}
+                        className={({ isActive }) =>
+                          cn(
+                            'group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                            collapsed && 'justify-center px-2',
+                            isActive
+                              ? 'bg-blue-50 text-blue-600 font-semibold'
+                              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                          )
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <Icon
+                              className={cn(
+                                'h-4 w-4 shrink-0 transition-colors',
+                                isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-700'
+                              )}
+                            />
+                            {!collapsed && <span className="truncate">{item.label}</span>}
+                          </>
+                        )}
+                      </NavLink>
+                    );
+                  })}
                 </div>
-              )}
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      end={item.to === '/'}
-                      onClick={onCloseMobile}
-                      title={collapsed ? item.label : undefined}
-                      className={({ isActive }) =>
-                        cn(
-                          'group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
-                          collapsed && 'justify-center px-2',
-                          isActive
-                            ? 'bg-blue-50 text-blue-600 font-semibold'
-                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                        )
-                      }
-                    >
-                      {({ isActive }) => (
-                        <>
-                          <Icon
-                            className={cn(
-                              'h-4 w-4 shrink-0 transition-colors',
-                              isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-700'
-                            )}
-                          />
-                          {!collapsed && <span className="truncate">{item.label}</span>}
-                        </>
-                      )}
-                    </NavLink>
-                  );
-                })}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
 
-        {/* Footer */}
         {!collapsed && (
           <div className="border-t border-slate-200 p-3">
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
               <p className="text-xs font-semibold text-slate-900">HireFlow Enterprise</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Smart Hiring OS • v2.0</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">Smart Hiring OS • v1.11</p>
             </div>
           </div>
         )}

@@ -1,5 +1,6 @@
 package com.hireflow.realtime.ws;
 
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -21,13 +22,13 @@ public class InterviewRoomWebSocketHandler extends TextWebSocketHandler {
     private final Map<String, Set<WebSocketSession>> roomSessions = new ConcurrentHashMap<>();
 
     @Override
-    public void afterConnectionEstablished(WebSocketSession session) {
+    public void afterConnectionEstablished(@NonNull WebSocketSession session) {
         String roomCode = extractRoomCode(session);
         roomSessions.computeIfAbsent(roomCode, k -> ConcurrentHashMap.newKeySet()).add(session);
     }
 
     @Override
-    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws IOException {
+    protected void handleTextMessage(@NonNull WebSocketSession session, @NonNull TextMessage message) throws IOException {
         String roomCode = extractRoomCode(session);
         Set<WebSocketSession> peers = roomSessions.getOrDefault(roomCode, Set.of());
         for (WebSocketSession peer : peers) {
@@ -38,7 +39,7 @@ public class InterviewRoomWebSocketHandler extends TextWebSocketHandler {
     }
 
     @Override
-    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+    public void afterConnectionClosed(@NonNull WebSocketSession session, @NonNull CloseStatus status) {
         String roomCode = extractRoomCode(session);
         Set<WebSocketSession> peers = roomSessions.get(roomCode);
         if (peers != null) {
@@ -47,6 +48,14 @@ public class InterviewRoomWebSocketHandler extends TextWebSocketHandler {
                 roomSessions.remove(roomCode);
             }
         }
+    }
+
+    public int getActiveConnectionCount() {
+        return roomSessions.values().stream().mapToInt(Set::size).sum();
+    }
+
+    public int getActiveRoomCount() {
+        return roomSessions.size();
     }
 
     private String extractRoomCode(WebSocketSession session) {
