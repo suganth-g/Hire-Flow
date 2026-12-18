@@ -28,6 +28,8 @@ import {
   LifeBuoy,
   ShieldCheck,
   Activity,
+  Cpu,
+  Workflow,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
@@ -83,6 +85,8 @@ const navGroups: NavGroup[] = [
   {
     title: 'INTELLIGENCE',
     items: [
+      { label: 'AI Recruitment Hub', to: '/ai/recruitment-hub', icon: Sparkles },
+      { label: 'Workflows & Copilot', to: '/ai/workflows-copilot', icon: Workflow },
       { label: 'AI Question Studio', to: '/ai/interview-assistant', icon: Bot },
       { label: 'AI Resume Analyzer', to: '/ai/resume-analyzer', icon: Sparkles },
       { label: 'Skill Gap Analysis', to: '/ai/skill-gap', icon: Target },
@@ -96,6 +100,7 @@ const navGroups: NavGroup[] = [
       { label: 'Support Center', to: '/support', icon: LifeBuoy },
       { label: 'Privacy & Data', to: '/privacy', icon: ShieldCheck },
       { label: 'Platform Console', to: '/admin', icon: Activity, roles: ['ADMIN'] },
+      { label: 'AI Governance', to: '/admin/ai', icon: Cpu, roles: ['ADMIN'] },
     ],
   },
   {

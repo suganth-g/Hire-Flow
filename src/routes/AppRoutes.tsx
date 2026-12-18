@@ -19,6 +19,8 @@ import { FeedbackPage } from '@/pages/Feedback/FeedbackPage';
 import { AIResumeAnalyzerPage } from '@/pages/AI/AIResumeAnalyzerPage';
 import { AIInterviewAssistantPage } from '@/pages/AI/AIInterviewAssistantPage';
 import { SkillGapAnalysisPage } from '@/pages/AI/SkillGapAnalysisPage';
+import { RecruitmentIntelligencePage } from '@/pages/AI/RecruitmentIntelligencePage';
+import { WorkflowCopilotPage } from '@/pages/AI/WorkflowCopilotPage';
 import { AnalyticsPage } from '@/pages/Analytics/AnalyticsPage';
 import { ReportsPage } from '@/pages/Analytics/ReportsPage';
 import { NotificationsPage } from '@/pages/Settings/NotificationsPage';
@@ -28,6 +30,7 @@ import { BillingSubscriptionsPage } from '@/pages/Enterprise/BillingSubscription
 import { SupportCenterPage } from '@/pages/Enterprise/SupportCenterPage';
 import { PrivacyGovernancePage } from '@/pages/Enterprise/PrivacyGovernancePage';
 import { PlatformAdminConsolePage } from '@/pages/Platform/PlatformAdminConsolePage';
+import { AiGovernanceAdminPage } from '@/pages/Platform/AiGovernanceAdminPage';
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -51,6 +54,8 @@ export const AppRoutes: React.FC = () => {
           <Route path="/ai/resume-analyzer" element={<AIResumeAnalyzerPage />} />
           <Route path="/ai/interview-assistant" element={<AIInterviewAssistantPage />} />
           <Route path="/ai/skill-gap" element={<SkillGapAnalysisPage />} />
+          <Route path="/ai/recruitment-hub" element={<RecruitmentIntelligencePage />} />
+          <Route path="/ai/workflows-copilot" element={<WorkflowCopilotPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/onboarding" element={<OrganizationOnboardingPage />} />
@@ -58,6 +63,7 @@ export const AppRoutes: React.FC = () => {
           <Route path="/support" element={<SupportCenterPage />} />
           <Route path="/privacy" element={<PrivacyGovernancePage />} />
           <Route path="/admin" element={<PlatformAdminConsolePage />} />
+          <Route path="/admin/ai" element={<AiGovernanceAdminPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

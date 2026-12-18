@@ -1020,3 +1020,291 @@ export const applicationsApi = {
     return res.data.data;
   },
 };
+
+// Phase 12 Advanced AI Automation & Governance APIs
+export interface ResumeParseDto {
+  jobId: number;
+  organizationId: number;
+  candidateUserId?: number;
+  fileName: string;
+  fileSizeBytes: number;
+  version: number;
+  duplicateOfJobId?: number;
+  status: string;
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  location?: string;
+  summary?: string;
+  technicalSkills?: string;
+  softSkills?: string;
+  experienceYears?: number;
+  workExperience?: string;
+  education?: string;
+  certifications?: string;
+  projects?: string;
+  languages?: string;
+  achievements?: string;
+  missingFields?: string;
+  confidenceScore: number;
+  recruiterCorrected: boolean;
+  correctedByEmail?: string;
+  modelUsed?: string;
+  fallbackUsed?: boolean;
+  createdAt: string;
+}
+
+export interface JdIntelligenceDto {
+  executionId: number;
+  title: string;
+  department: string;
+  location: string;
+  suggestedDescription: string;
+  extractedRequiredSkills: string[];
+  extractedOptionalSkills: string[];
+  responsibilities: string[];
+  biasWarnings: Array<{ term: string; suggestion: string }>;
+  ambiguityWarnings: string[];
+  modelUsed: string;
+  fallbackUsed: boolean;
+}
+
+export interface CandidateMatchDto {
+  id: number;
+  organizationId: number;
+  jobId: number;
+  jobTitle: string;
+  candidateUserId?: number;
+  parseJobId?: number;
+  candidateLabel: string;
+  matchScore: number;
+  skillsOverlap?: string;
+  skillsGap?: string;
+  missingInformation?: string;
+  relevantExperienceSummary?: string;
+  explanation: string;
+  mandatoryMet: boolean;
+  humanReviewStatus: string;
+  reviewedByEmail?: string;
+  reviewedAt?: string;
+  evidences: Array<{ signalType: string; signalName: string; matched: boolean; evidenceText: string; weight: number }>;
+  updatedAt: string;
+}
+
+export interface PredictiveOverviewDto {
+  organizationId: number;
+  openJobs: number;
+  totalApplications: number;
+  activeInterviews: number;
+  completedAiExecutions: number;
+  completedWorkflows: number;
+  estimatedAvgTimeToHireDays: number;
+  predictedOfferConversionPercent: number;
+  primaryBottleneckStage: string;
+  interviewerWorkloadForecast: string;
+  stageFunnel: Array<{ stage: string; count: number; sharePercent: number }>;
+  statisticalInsights: string[];
+  methodologyAndLimitations: string;
+}
+
+export const phase12AiApi = {
+  uploadResume: async (file: File, organizationId?: number): Promise<ResumeParseDto> => {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await apiClient.post('/ai/resumes/upload', form, {
+      params: organizationId ? { organizationId } : undefined,
+    });
+    return res.data.data;
+  },
+  parseResumeText: async (payload: { organizationId?: number; fileName?: string; rawText: string }): Promise<ResumeParseDto> => {
+    const res = await apiClient.post('/ai/resumes/parse-text', payload);
+    return res.data.data;
+  },
+  listResumes: async (organizationId?: number): Promise<ResumeParseDto[]> => {
+    const res = await apiClient.get('/ai/resumes', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  correctResume: async (jobId: number, payload: Partial<ResumeParseDto>, organizationId?: number): Promise<ResumeParseDto> => {
+    const res = await apiClient.put(`/ai/resumes/${jobId}/correction`, payload, {
+      params: organizationId ? { organizationId } : undefined,
+    });
+    return res.data.data;
+  },
+  analyzeJd: async (payload: {
+    organizationId?: number;
+    title: string;
+    department?: string;
+    location?: string;
+    experienceLevel?: string;
+    requiredSkills?: string;
+    optionalSkills?: string;
+    existingDescription?: string;
+  }): Promise<JdIntelligenceDto> => {
+    const res = await apiClient.post('/ai/jobs/analyze', payload);
+    return res.data.data;
+  },
+  approveJd: async (payload: {
+    organizationId?: number;
+    jobId?: number;
+    title: string;
+    department?: string;
+    location?: string;
+    employmentType?: string;
+    description: string;
+    vacancies?: number;
+  }) => {
+    const res = await apiClient.post('/ai/jobs/approve', payload);
+    return res.data.data;
+  },
+  evaluateMatch: async (payload: { organizationId?: number; jobId: number; parseJobId: number }): Promise<CandidateMatchDto> => {
+    const res = await apiClient.post('/ai/matching/evaluate', payload);
+    return res.data.data;
+  },
+  recalculateMatches: async (jobId: number, organizationId?: number): Promise<CandidateMatchDto[]> => {
+    const res = await apiClient.post(`/ai/matching/jobs/${jobId}/recalculate`, null, {
+      params: organizationId ? { organizationId } : undefined,
+    });
+    return res.data.data;
+  },
+  listMatches: async (jobId?: number, organizationId?: number): Promise<CandidateMatchDto[]> => {
+    const res = await apiClient.get('/ai/matching', {
+      params: { ...(jobId ? { jobId } : {}), ...(organizationId ? { organizationId } : {}) },
+    });
+    return res.data.data;
+  },
+  reviewMatch: async (matchId: number, payload: { organizationId?: number; decisionStatus: string; notes?: string }): Promise<CandidateMatchDto> => {
+    const res = await apiClient.put(`/ai/matching/${matchId}/review`, payload);
+    return res.data.data;
+  },
+  semanticSearch: async (payload: { organizationId?: number; query: string; skills?: string[]; minExperienceYears?: number; location?: string; jobId?: number }) => {
+    const res = await apiClient.post('/ai/candidates/search', payload);
+    return res.data.data;
+  },
+  searchHistory: async (organizationId?: number) => {
+    const res = await apiClient.get('/ai/candidates/search/history', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  generateInterviewPrep: async (payload: { organizationId?: number; interviewId: number; jobRole?: string; difficulty?: string; focusTopics?: string }) => {
+    const res = await apiClient.post('/ai/interviews/preparation', payload);
+    return res.data.data;
+  },
+  analyzeInterviewResponses: async (payload: { organizationId?: number; interviewId: number; candidateResponsesText: string }) => {
+    const res = await apiClient.post('/ai/interviews/analysis', payload);
+    return res.data.data;
+  },
+  draftCodingChallenge: async (payload: { organizationId?: number; topic: string; difficulty: string; targetRole: string }) => {
+    const res = await apiClient.post('/ai/coding/draft', payload);
+    return res.data.data;
+  },
+  assistOnCode: async (payload: { organizationId?: number; problemId?: number; submissionId?: number; language?: string; sourceCode?: string; mode?: string }) => {
+    const res = await apiClient.post('/ai/coding/assist', payload);
+    return res.data.data;
+  },
+  listWorkflows: async (organizationId?: number) => {
+    const res = await apiClient.get('/ai/workflows', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  createWorkflow: async (payload: { organizationId?: number; name: string; triggerEvent: string; actionType: string; actionConfig?: string; requireHumanApproval: boolean; enabled: boolean }) => {
+    const res = await apiClient.post('/ai/workflows', payload);
+    return res.data.data;
+  },
+  toggleWorkflow: async (workflowId: number, enabled: boolean, organizationId?: number) => {
+    const res = await apiClient.put(`/ai/workflows/${workflowId}/toggle`, { organizationId, enabled });
+    return res.data.data;
+  },
+  triggerWorkflow: async (payload: { organizationId?: number; workflowId?: number; triggerEvent?: string; idempotencyKey?: string; loopDepth?: number; payloadSummary?: string }) => {
+    const res = await apiClient.post('/ai/workflows/trigger', payload);
+    return res.data.data;
+  },
+  approveWorkflowExecution: async (executionId: number, organizationId?: number) => {
+    const res = await apiClient.post(`/ai/workflows/executions/${executionId}/approve`, null, {
+      params: organizationId ? { organizationId } : undefined,
+    });
+    return res.data.data;
+  },
+  listWorkflowExecutions: async (organizationId?: number) => {
+    const res = await apiClient.get('/ai/workflows/executions', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  listKnowledge: async (organizationId?: number) => {
+    const res = await apiClient.get('/ai/copilot/knowledge', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  addKnowledge: async (payload: { organizationId?: number; title: string; category: string; content: string; approved: boolean }) => {
+    const res = await apiClient.post('/ai/copilot/knowledge', payload);
+    return res.data.data;
+  },
+  askCopilot: async (payload: { organizationId?: number; message: string }) => {
+    const res = await apiClient.post('/ai/copilot/ask', payload);
+    return res.data.data;
+  },
+  confirmCopilotAction: async (conversationId: number, organizationId?: number) => {
+    const res = await apiClient.post(`/ai/copilot/${conversationId}/confirm`, null, {
+      params: organizationId ? { organizationId } : undefined,
+    });
+    return res.data.data;
+  },
+  copilotHistory: async (organizationId?: number) => {
+    const res = await apiClient.get('/ai/copilot/history', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+  getPredictiveOverview: async (organizationId?: number): Promise<PredictiveOverviewDto> => {
+    const res = await apiClient.get('/ai/analytics/predictive', { params: organizationId ? { organizationId } : undefined });
+    return res.data.data;
+  },
+};
+
+export const aiAdminApi = {
+  overview: async () => {
+    const res = await apiClient.get('/admin/ai/overview');
+    return res.data.data;
+  },
+  providers: async () => {
+    const res = await apiClient.get('/admin/ai/providers');
+    return res.data.data;
+  },
+  updateProvider: async (id: number, payload: { enabled: boolean; modelName: string; timeoutMs: number; maxRetries: number; priorityOrder: number }) => {
+    const res = await apiClient.put(`/admin/ai/providers/${id}`, payload);
+    return res.data.data;
+  },
+  models: async () => {
+    const res = await apiClient.get('/admin/ai/models');
+    return res.data.data;
+  },
+  prompts: async () => {
+    const res = await apiClient.get('/admin/ai/prompts');
+    return res.data.data;
+  },
+  promptVersions: async (id: number) => {
+    const res = await apiClient.get(`/admin/ai/prompts/${id}/versions`);
+    return res.data.data;
+  },
+  createPromptVersion: async (id: number, payload: { systemPrompt: string; userPromptTemplate: string; outputSchemaHint: string }) => {
+    const res = await apiClient.post(`/admin/ai/prompts/${id}/versions`, payload);
+    return res.data.data;
+  },
+  executions: async () => {
+    const res = await apiClient.get('/admin/ai/executions');
+    return res.data.data;
+  },
+  getLimits: async (organizationId: number) => {
+    const res = await apiClient.get(`/admin/ai/limits/${organizationId}`);
+    return res.data.data;
+  },
+  updateLimits: async (organizationId: number, payload: { aiEnabled: boolean; monthlyCallLimit: number; monthlyTokenLimit: number; allowExternalProvider: boolean; dataMinimizationEnabled: boolean }) => {
+    const res = await apiClient.put(`/admin/ai/limits/${organizationId}`, payload);
+    return res.data.data;
+  },
+  governanceEvents: async () => {
+    const res = await apiClient.get('/admin/ai/governance-events');
+    return res.data.data;
+  },
+  evaluations: async () => {
+    const res = await apiClient.get('/admin/ai/evaluations');
+    return res.data.data;
+  },
+  recordEvaluation: async (payload: { organizationId?: number; modelName: string; taskType: string; accuracyRating: number; fairnessCheckPassed: boolean; notes: string }) => {
+    const res = await apiClient.post('/admin/ai/evaluations', payload);
+    return res.data.data;
+  },
+};

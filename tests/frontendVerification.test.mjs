@@ -22,7 +22,7 @@ test('Phase 11 routes and sidebar modules are registered', () => {
   const routes = fs.readFileSync(path.join(root, 'src/routes/AppRoutes.tsx'), 'utf8');
   const sidebar = fs.readFileSync(path.join(root, 'src/components/layout/Sidebar.tsx'), 'utf8');
 
-  for (const routePath of ['/onboarding', '/billing', '/support', '/privacy', '/admin']) {
+  for (const routePath of ['/onboarding', '/billing', '/support', '/privacy', '/admin', '/ai/recruitment-hub', '/ai/workflows-copilot', '/admin/ai']) {
     assert.ok(routes.includes(`path="${routePath}"`), `Missing route: ${routePath}`);
     assert.ok(sidebar.includes(`to: '${routePath}'`), `Missing sidebar link: ${routePath}`);
   }
@@ -40,9 +40,9 @@ test('Frontend pages contain zero mock data imports and zero legacy dark backgro
   }
 });
 
-test('Phase 11 API client defines all required enterprise modules', () => {
+test('Phase 11 & 12 API client defines all required enterprise and AI modules', () => {
   const api = fs.readFileSync(path.join(root, 'src/services/hireflowApi.ts'), 'utf8');
-  for (const symbol of ['subscriptionApi', 'billingApi', 'onboardingApi', 'supportApi', 'platformOpsApi', 'privacyApi', 'applicationsApi']) {
+  for (const symbol of ['subscriptionApi', 'billingApi', 'onboardingApi', 'supportApi', 'platformOpsApi', 'privacyApi', 'applicationsApi', 'phase12AiApi', 'aiAdminApi']) {
     assert.ok(api.includes(`export const ${symbol}`), `Missing API module: ${symbol}`);
   }
 });
