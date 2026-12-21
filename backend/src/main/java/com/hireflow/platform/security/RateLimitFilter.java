@@ -1,5 +1,6 @@
 package com.hireflow.platform.security;
 
+import com.hireflow.global.service.TenantCacheService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,31 +13,26 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Fixed-window API rate limiter for sensitive endpoints (/api/v1/auth, /api/v1/coding, /api/v1/billing).
+ * Distributed fixed-window API rate limiter backed by TenantCacheService
+ * (Redis INCR/EXPIRE when enabled, bounded in-memory fallback otherwise).
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 1)
 public class RateLimitFilter extends OncePerRequestFilter {
 
-    private static class Window {
-        volatile long windowStartMs;
-        final AtomicInteger count = new AtomicInteger(0);
-    }
-
     private final boolean enabled;
     private final int maxRequestsPerMinute;
-    private final Map<String, Window> buckets = new ConcurrentHashMap<>();
+    private final TenantCacheService cacheService;
 
     public RateLimitFilter(
             @Value("${app.rate-limit.enabled:true}") boolean enabled,
-            @Value("${app.rate-limit.max-per-minute:120}") int maxRequestsPerMinute) {
+            @Value("${app.rate-limit.max-per-minute:120}") int maxRequestsPerMinute,
+            TenantCacheService cacheService) {
         this.enabled = enabled;
         this.maxRequestsPerMinute = maxRequestsPerMinute;
+        this.cacheService = cacheService;
     }
 
     @Override
@@ -50,10 +46,15 @@ public class RateLimitFilter extends OncePerRequestFilter {
             return;
         }
         String path = request.getRequestURI();
-        if (path.startsWith("/api/v1/auth/") || path.startsWith("/api/v1/coding/")) {
-            String key = request.getRemoteAddr() + ":" + (path.startsWith("/api/v1/auth/") ? "auth" : "coding");
-            if (!tryAcquire(key)) {
+        String bucket = resolveBucket(path);
+        if (bucket != null) {
+            int limit = "ai".equals(bucket) ? Math.max(30, maxRequestsPerMinute / 2) : maxRequestsPerMinute;
+            String clientIp = resolveClientIp(request);
+            String key = clientIp + ":" + bucket;
+            response.setHeader("X-RateLimit-Limit", String.valueOf(limit));
+            if (!cacheService.tryAcquireRateLimit(key, limit)) {
                 response.setStatus(429);
+                response.setHeader("Retry-After", "60");
                 response.setContentType("application/json");
                 response.getWriter().write("{\"success\":false,\"message\":\"Rate limit exceeded. Please try again shortly.\"}");
                 return;
@@ -63,18 +64,22 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     public boolean tryAcquire(String key) {
-        long now = System.currentTimeMillis();
-        Window w = buckets.computeIfAbsent(key, k -> {
-            Window created = new Window();
-            created.windowStartMs = now;
-            return created;
-        });
-        synchronized (w) {
-            if (now - w.windowStartMs >= 60_000L) {
-                w.windowStartMs = now;
-                w.count.set(0);
-            }
-            return w.count.incrementAndGet() <= maxRequestsPerMinute;
+        return cacheService.tryAcquireRateLimit(key, maxRequestsPerMinute);
+    }
+
+    private String resolveBucket(String path) {
+        if (path.startsWith("/api/v1/auth/")) return "auth";
+        if (path.startsWith("/api/v1/coding/")) return "coding";
+        if (path.startsWith("/api/v1/ai/")) return "ai";
+        if (path.startsWith("/api/v1/billing/checkout")) return "billing";
+        return null;
+    }
+
+    private String resolveClientIp(HttpServletRequest request) {
+        String fwd = request.getHeader("X-Forwarded-For");
+        if (fwd != null && !fwd.isBlank()) {
+            return fwd.split(",")[0].trim();
         }
+        return request.getRemoteAddr();
     }
 }

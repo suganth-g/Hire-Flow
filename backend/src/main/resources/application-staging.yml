@@ -22,6 +22,8 @@ spring:
 
 app:
   environment: staging
+  tenancy:
+    strict-isolation: true
   jwt:
     secret: ${JWT_SECRET}
   cors:

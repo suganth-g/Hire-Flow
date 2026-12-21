@@ -1,14 +1,19 @@
 package com.hireflow.enterprise.controller;
 
+import com.hireflow.auth.entity.User;
 import com.hireflow.common.dto.ApiResponse;
+import com.hireflow.common.exception.ApiException;
 import com.hireflow.common.exception.ResourceNotFoundException;
 import com.hireflow.enterprise.entity.AuditLog;
 import com.hireflow.enterprise.entity.JobPosting;
 import com.hireflow.enterprise.entity.Organization;
+import com.hireflow.enterprise.entity.OrganizationMembership;
 import com.hireflow.enterprise.repository.AuditLogRepository;
 import com.hireflow.enterprise.repository.JobPostingRepository;
 import com.hireflow.enterprise.repository.OrganizationRepository;
+import com.hireflow.enterprise.service.TenantAccessService;
 import com.hireflow.user.service.UserService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,21 +36,35 @@ public class EnterpriseController {
     private final JobPostingRepository jobRepository;
     private final AuditLogRepository auditLogRepository;
     private final UserService userService;
+    private final TenantAccessService tenantAccess;
+    private final boolean strictTenancy;
 
     public EnterpriseController(
             OrganizationRepository orgRepository,
             JobPostingRepository jobRepository,
             AuditLogRepository auditLogRepository,
-            UserService userService) {
+            UserService userService,
+            TenantAccessService tenantAccess,
+            @Value("${app.tenancy.strict-isolation:false}") boolean strictTenancy) {
         this.orgRepository = orgRepository;
         this.jobRepository = jobRepository;
         this.auditLogRepository = auditLogRepository;
         this.userService = userService;
+        this.tenantAccess = tenantAccess;
+        this.strictTenancy = strictTenancy;
     }
 
     @GetMapping("/organizations")
-    public ResponseEntity<ApiResponse<List<Organization>>> listOrganizations() {
-        return ResponseEntity.ok(ApiResponse.ok(orgRepository.findAll()));
+    @Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<List<Organization>>> listOrganizations(Authentication auth) {
+        User user = userService.getAuthenticatedUser(auth.getName());
+        if (tenantAccess.isPlatformAdmin(user)) {
+            return ResponseEntity.ok(ApiResponse.ok(orgRepository.findAll()));
+        }
+        List<Organization> memberOrgs = tenantAccess.getActiveMemberships(user.getId()).stream()
+                .map(OrganizationMembership::getOrganization)
+                .toList();
+        return ResponseEntity.ok(ApiResponse.ok(memberOrgs));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -65,20 +84,26 @@ public class EnterpriseController {
 
     @GetMapping("/jobs")
     @Transactional(readOnly = true)
-    public ResponseEntity<ApiResponse<List<JobDto>>> listJobs(@RequestParam(defaultValue = "1") Long organizationId) {
+    public ResponseEntity<ApiResponse<List<JobDto>>> listJobs(
+            Authentication auth,
+            @RequestParam(defaultValue = "1") Long organizationId) {
+        User user = userService.getAuthenticatedUser(auth.getName());
+        enforceTenantIfRequired(user, organizationId);
         List<JobDto> jobs = jobRepository.findByOrganizationIdOrderByCreatedAtDesc(organizationId).stream()
                 .map(j -> new JobDto(j.getId(), organizationId, j.getTitle(), j.getDescription(), j.getDepartment(), j.getLocation(), j.getEmploymentType(), j.getStatus(), j.getVacancies(), j.getCreatedAt()))
                 .toList();
         return ResponseEntity.ok(ApiResponse.ok(jobs));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','RECRUITER')")
+    @PreAuthorize("hasAnyRole('ADMIN','RECRUITER','ORG_ADMIN')")
     @PostMapping("/jobs")
     @Transactional
     public ResponseEntity<ApiResponse<JobDto>> createJob(
             Authentication auth,
             @RequestBody Map<String, Object> body) {
+        User user = userService.getAuthenticatedUser(auth.getName());
         Long orgId = body.get("organizationId") != null ? ((Number) body.get("organizationId")).longValue() : 1L;
+        enforceTenantIfRequired(user, orgId);
         Organization org = orgRepository.findById(orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Organization not found"));
         JobPosting job = new JobPosting();
@@ -87,25 +112,44 @@ public class EnterpriseController {
         job.setDescription((String) body.getOrDefault("description", ""));
         job.setDepartment((String) body.get("department"));
         job.setLocation((String) body.get("location"));
-        job.setCreatedBy(userService.getAuthenticatedUser(auth.getName()));
+        job.setCreatedBy(user);
         job = jobRepository.save(job);
         logAudit(org, auth.getName(), "CREATE_JOB", "JOB_POSTING", String.valueOf(job.getId()));
         JobDto dto = new JobDto(job.getId(), org.getId(), job.getTitle(), job.getDescription(), job.getDepartment(), job.getLocation(), job.getEmploymentType(), job.getStatus(), job.getVacancies(), job.getCreatedAt());
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok("Job created", dto));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','RECRUITER')")
+    @PreAuthorize("hasAnyRole('ADMIN','RECRUITER','ORG_ADMIN')")
     @GetMapping("/audit-logs")
     @Transactional(readOnly = true)
     public ResponseEntity<ApiResponse<List<AuditLogDto>>> listAuditLogs(
+            Authentication auth,
             @RequestParam(required = false) Long organizationId) {
-        List<AuditLog> source = organizationId != null
-                ? auditLogRepository.findTop50ByOrganizationIdOrderByCreatedAtDesc(organizationId)
-                : auditLogRepository.findTop50ByOrderByCreatedAtDesc();
-        List<AuditLogDto> logs = source.stream()
+        User user = userService.getAuthenticatedUser(auth.getName());
+        if (organizationId == null) {
+            if (!tenantAccess.isPlatformAdmin(user)) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "organizationId is required for non-admin audit log queries");
+            }
+            List<AuditLogDto> logs = auditLogRepository.findTop50ByOrderByCreatedAtDesc().stream()
+                    .map(l -> new AuditLogDto(l.getId(), l.getOrganization() != null ? l.getOrganization().getId() : null, l.getActorEmail(), l.getAction(), l.getResourceType(), l.getResourceId(), l.getCreatedAt()))
+                    .toList();
+            return ResponseEntity.ok(ApiResponse.ok(logs));
+        }
+        enforceTenantIfRequired(user, organizationId);
+        List<AuditLogDto> logs = auditLogRepository.findTop50ByOrganizationIdOrderByCreatedAtDesc(organizationId).stream()
                 .map(l -> new AuditLogDto(l.getId(), l.getOrganization() != null ? l.getOrganization().getId() : null, l.getActorEmail(), l.getAction(), l.getResourceType(), l.getResourceId(), l.getCreatedAt()))
                 .toList();
         return ResponseEntity.ok(ApiResponse.ok(logs));
+    }
+
+    private void enforceTenantIfRequired(User user, Long organizationId) {
+        if (tenantAccess.isPlatformAdmin(user)) {
+            return;
+        }
+        // Always enforce strict membership for any non-demo tenant (id != 1) or when strict-isolation=true
+        if (strictTenancy || organizationId != 1L) {
+            tenantAccess.requireMember(user, organizationId);
+        }
     }
 
     private void logAudit(Organization org, String actorEmail, String action, String type, String id) {

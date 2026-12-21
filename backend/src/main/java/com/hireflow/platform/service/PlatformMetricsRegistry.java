@@ -78,13 +78,21 @@ public class PlatformMetricsRegistry {
     }
 
     public long getP95LatencyMs() {
+        return getPercentileLatencyMs(0.95);
+    }
+
+    public long getP99LatencyMs() {
+        return getPercentileLatencyMs(0.99);
+    }
+
+    private long getPercentileLatencyMs(double percentile) {
         long[] copy;
         synchronized (latenciesMs) {
             if (latenciesMs.isEmpty()) return 0L;
             copy = latenciesMs.stream().mapToLong(Long::longValue).toArray();
         }
         Arrays.sort(copy);
-        int idx = Math.min(copy.length - 1, (int) Math.ceil(copy.length * 0.95) - 1);
+        int idx = Math.min(copy.length - 1, (int) Math.ceil(copy.length * percentile) - 1);
         return copy[Math.max(0, idx)];
     }
 

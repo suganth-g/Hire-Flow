@@ -1,0 +1,33 @@
+groups:
+  - name: hireflow_slo_alerts
+    interval: 30s
+    rules:
+      - alert: HireFlowHighServerErrorRate
+        expr: (sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count[5m])), 1)) > 0.01
+        for: 5m
+        labels:
+          severity: critical
+          slo: API_AVAILABILITY
+        annotations:
+          summary: "HireFlow 5xx error rate exceeds 1% for 5 minutes"
+          description: "Inspect recent X-Correlation-ID entries in /api/v1/platform/metrics."
+
+      - alert: HireFlowHighApiLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le)) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+          slo: API_LATENCY_P95
+        annotations:
+          summary: "HireFlow API p95 latency above 500ms target"
+          description: "Check DB Hikari pool saturation and slow queries via /api/v1/global/database/diagnostics."
+
+      - alert: HireFlowDatabasePoolExhaustion
+        expr: hikaricp_connections_pending > 5
+        for: 2m
+        labels:
+          severity: critical
+          slo: DATABASE_AVAILABILITY
+        annotations:
+          summary: "HikariCP has pending DB connections (>5 for 2m)"
+          description: "Evaluate read-replica offloading and long-running transactions."

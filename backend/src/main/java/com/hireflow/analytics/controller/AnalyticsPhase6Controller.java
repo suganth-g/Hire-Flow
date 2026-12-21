@@ -34,7 +34,8 @@ public class AnalyticsPhase6Controller {
     @PostMapping("/recommendations/generate")
     public ResponseEntity<ApiResponse<RecommendationDto>> generateRec(Authentication auth) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("Recommendation generated", analyticsService.generateRecommendation(auth.getName())));
+                .body(ApiResponse.ok("Recommendation generated",
+                        analyticsService.generateRecommendation(auth.getName())));
     }
 
     @GetMapping("/recommendations")
@@ -47,7 +48,8 @@ public class AnalyticsPhase6Controller {
             Authentication auth,
             @PathVariable Long id,
             @RequestBody Map<String, String> body) {
-        return ResponseEntity.ok(ApiResponse.ok("Status updated", analyticsService.updateRecommendationStatus(auth.getName(), id, body.get("status"))));
+        return ResponseEntity.ok(ApiResponse.ok("Status updated",
+                analyticsService.updateRecommendationStatus(auth.getName(), id, body.get("status"))));
     }
 
     @GetMapping("/forecasts")

@@ -46,8 +46,19 @@ management:
 
 app:
   environment: ${APP_ENVIRONMENT:development}
+  region:
+    code: ${APP_REGION_CODE:us-east-1}
+  instance:
+    id: ${APP_INSTANCE_ID:hireflow-node-1}
+  tenancy:
+    strict-isolation: ${APP_TENANCY_STRICT_ISOLATION:false}
+  database:
+    read-replica:
+      enabled: ${APP_DB_READ_REPLICA_ENABLED:false}
+      url: ${APP_DB_READ_REPLICA_URL:}
+      maximum-pool-size: ${APP_DB_READ_REPLICA_POOL_SIZE:20}
   release:
-    version: ${APP_RELEASE_VERSION:1.11.0}
+    version: ${APP_RELEASE_VERSION:1.13.0}
     sha: ${APP_RELEASE_SHA:dev}
   jwt:
     secret: ${JWT_SECRET:hireflow-phase2-super-secret-jwt-key-change-in-prod-2026}
@@ -66,6 +77,8 @@ app:
     enabled: ${APP_REDIS_ENABLED:false}
     host: ${SPRING_DATA_REDIS_HOST:localhost}
     port: ${SPRING_DATA_REDIS_PORT:6379}
+    password: ${SPRING_DATA_REDIS_PASSWORD:}
+    timeout-ms: ${APP_REDIS_TIMEOUT_MS:1000}
   mail:
     enabled: ${APP_MAIL_ENABLED:false}
     host: ${SMTP_HOST:}
@@ -83,6 +96,8 @@ app:
     url: ${APP_LIVEKIT_URL:ws://localhost:7880}
     api-key: ${APP_LIVEKIT_API_KEY:devkey}
     api-secret: ${APP_LIVEKIT_API_SECRET:secret-key-for-livekit-must-be-at-least-32-chars-long}
+    stun-urls: ${APP_LIVEKIT_STUN_URLS:stun:stun.l.google.com:19302}
+    turn-url: ${APP_LIVEKIT_TURN_URL:}
   billing:
     provider: ${APP_BILLING_PROVIDER:STRIPE}
     stripe-secret-key: ${STRIPE_SECRET_KEY:}

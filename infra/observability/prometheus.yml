@@ -1,0 +1,27 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alert-rules.yml
+
+scrape_configs:
+  # NOTE: HireFlow Actuator currently exposes /actuator/health, /actuator/info, /actuator/metrics.
+  # To scrape native Prometheus text format, add io.micrometer:micrometer-registry-prometheus
+  # to backend/pom.xml and expose 'prometheus' in management.endpoints.web.exposure.include.
+  - job_name: hireflow-backend-health
+    metrics_path: /actuator/health/readiness
+    static_configs:
+      - targets: ['backend:8080']
+        labels:
+          region: 'us-east-1'
+          env: 'staging'
+
+  - job_name: hireflow-backend-prometheus-optional
+    metrics_path: /actuator/prometheus
+    bearer_token_file: /etc/prometheus/secrets/admin_token
+    static_configs:
+      - targets: ['backend:8080']
+        labels:
+          region: 'us-east-1'
+          env: 'staging'

@@ -1,0 +1,49 @@
+{
+  "baseline": {
+    "description": "Low-concurrency smoke baseline to capture clean p50/p95/p99 latency on staging",
+    "vus": 5,
+    "duration": "1m",
+    "thresholds": {
+      "http_req_duration_p95_ms": 500,
+      "http_req_failed_rate": 0.01
+    }
+  },
+  "normal": {
+    "description": "Sustained normal business-hour traffic profile",
+    "stages": [
+      { "duration": "1m", "target": 25 },
+      { "duration": "3m", "target": 25 },
+      { "duration": "1m", "target": 0 }
+    ],
+    "thresholds": {
+      "http_req_duration_p95_ms": 500,
+      "http_req_failed_rate": 0.01
+    }
+  },
+  "peak": {
+    "description": "Peak hiring campaign / scheduled coding assessment burst",
+    "stages": [
+      { "duration": "1m", "target": 50 },
+      { "duration": "2m", "target": 100 },
+      { "duration": "3m", "target": 100 },
+      { "duration": "1m", "target": 0 }
+    ],
+    "thresholds": {
+      "http_req_duration_p95_ms": 800,
+      "http_req_failed_rate": 0.02
+    }
+  },
+  "stress": {
+    "description": "Controlled stress ramp to identify saturation point (STAGING ONLY)",
+    "stages": [
+      { "duration": "1m", "target": 50 },
+      { "duration": "2m", "target": 150 },
+      { "duration": "2m", "target": 250 },
+      { "duration": "1m", "target": 0 }
+    ],
+    "thresholds": {
+      "http_req_duration_p95_ms": 1500,
+      "http_req_failed_rate": 0.05
+    }
+  }
+}

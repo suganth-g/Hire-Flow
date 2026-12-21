@@ -23,7 +23,7 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "200mb", "--maxmemory-policy", "allkeys-lru"]
     volumes:
       - redisdata_prod:/data
     networks:
@@ -33,6 +33,11 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     deploy:
       resources:
         limits:
@@ -51,7 +56,12 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       APP_ENVIRONMENT: production
-      APP_RELEASE_VERSION: ${APP_RELEASE_VERSION:-1.11.0}
+      APP_REGION_CODE: ${APP_REGION_CODE:-us-east-1}
+      APP_INSTANCE_ID: ${APP_INSTANCE_ID:-hireflow-prod-1}
+      APP_TENANCY_STRICT_ISOLATION: ${APP_TENANCY_STRICT_ISOLATION:-true}
+      APP_DB_READ_REPLICA_ENABLED: ${APP_DB_READ_REPLICA_ENABLED:-false}
+      APP_DB_READ_REPLICA_URL: ${APP_DB_READ_REPLICA_URL:-}
+      APP_RELEASE_VERSION: ${APP_RELEASE_VERSION:-1.13.0}
       APP_RELEASE_SHA: ${APP_RELEASE_SHA:-prod}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -61,6 +71,7 @@ services:
       APP_REDIS_ENABLED: ${APP_REDIS_ENABLED:-true}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: ${SPRING_DATA_REDIS_PASSWORD:-}
       AI_API_KEY: ${AI_API_KEY:-}
       APP_JUDGE0_ENABLED: ${APP_JUDGE0_ENABLED:-false}
       APP_JUDGE0_URL: ${APP_JUDGE0_URL:-http://judge0:2358}
@@ -68,6 +79,7 @@ services:
       APP_LIVEKIT_URL: ${APP_LIVEKIT_URL:-}
       APP_LIVEKIT_API_KEY: ${APP_LIVEKIT_API_KEY:-}
       APP_LIVEKIT_API_SECRET: ${APP_LIVEKIT_API_SECRET:-}
+      APP_LIVEKIT_TURN_URL: ${APP_LIVEKIT_TURN_URL:-}
       APP_MAIL_ENABLED: ${APP_MAIL_ENABLED:-false}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
@@ -80,6 +92,11 @@ services:
     networks:
       - hireflow_internal
       - hireflow_edge
+    logging:
+      driver: json-file
+      options:
+        max-size: "25m"
+        max-file: "5"
     deploy:
       resources:
         limits:
