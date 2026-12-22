@@ -1308,3 +1308,278 @@ export const aiAdminApi = {
     return res.data.data;
   },
 };
+
+export interface DeveloperAccountDto {
+  id: number;
+  userId: number;
+  organizationId?: number;
+  displayName: string;
+  companyName?: string;
+  website?: string;
+  contactEmail: string;
+  bio?: string;
+  status: string;
+  sandboxEnabled: boolean;
+}
+
+export interface DeveloperApplicationDto {
+  id: number;
+  developerAccountId: number;
+  organizationId: number;
+  name: string;
+  slug: string;
+  description?: string;
+  appType: string;
+  status: string;
+  scopes: string;
+  homepageUrl?: string;
+  webhookUrl?: string;
+  reviewNotes?: string;
+  createdAt: string;
+}
+
+export interface ApiKeyViewDto {
+  id: number;
+  organizationId: number;
+  developerAppId?: number;
+  name: string;
+  keyPrefix: string;
+  plaintextKeyOnce?: string;
+  scopes: string;
+  revoked: boolean;
+  rateLimitPerMinute: number;
+  lastUsedAt?: string;
+  expiresAt?: string;
+  createdAt: string;
+}
+
+export interface OAuthClientDto {
+  id: number;
+  developerAppId: number;
+  organizationId: number;
+  clientId: string;
+  clientSecretPrefix: string;
+  plaintextSecretOnce?: string;
+  clientName: string;
+  redirectUris: string[];
+  allowedScopes: string[];
+  pkceRequired: boolean;
+  status: string;
+  createdAt?: string;
+}
+
+export interface WebhookEndpointDto {
+  id: number;
+  organizationId: number;
+  url: string;
+  events: string[];
+  secretHint: string;
+  signingSecretOnce?: string;
+  enabled: boolean;
+  description?: string;
+  failureCount: number;
+  lastDeliveryAt?: string;
+  lastStatusCode?: number;
+  createdAt: string;
+}
+
+export interface WebhookDeliveryDto {
+  id: number;
+  webhookEndpointId: number;
+  eventType: string;
+  eventId: string;
+  status: string;
+  attemptCount: number;
+  maxAttempts: number;
+  responseStatus?: number;
+  responseExcerpt?: string;
+  errorMessage?: string;
+  durationMs: number;
+  createdAt: string;
+}
+
+export interface MarketplaceCatalogDto {
+  id: number;
+  integrationKey: string;
+  name: string;
+  category: string;
+  description: string;
+  supportedFeatures: string[];
+  requiredScopes: string[];
+  authType: string;
+  setupInstructions: string;
+  providerStatus: string;
+  version: string;
+  installed: boolean;
+  connectionStatus: string;
+  configSummary?: string;
+  lastVerifiedAt?: string;
+  lastError?: string;
+}
+
+export interface WhiteLabelConfigDto {
+  id: number;
+  organizationId: number;
+  version: number;
+  status: string;
+  brandName: string;
+  logoUrl?: string;
+  faviconUrl?: string;
+  primaryColor: string;
+  secondaryColor: string;
+  surfaceColor: string;
+  textColor: string;
+  loginHeadline?: string;
+  loginSubheadline?: string;
+  candidatePortalTitle?: string;
+  emailHeaderText?: string;
+  reportFooterText?: string;
+  footerText?: string;
+  publishedAt?: string;
+  createdAt: string;
+}
+
+export interface CustomDomainDto {
+  id: number;
+  organizationId: number;
+  domainName: string;
+  verificationToken: string;
+  verificationMethod: string;
+  dnsVerified: boolean;
+  tlsStatus: string;
+  status: string;
+  lastCheckedAt?: string;
+  lastCheckDetails?: string;
+}
+
+export interface SsoConfigDto {
+  id?: number;
+  organizationId: number;
+  providerType: string;
+  displayName: string;
+  issuerUri?: string;
+  authorizationEndpoint?: string;
+  tokenEndpoint?: string;
+  jwksUri?: string;
+  ssoLoginUrl?: string;
+  entityId?: string;
+  clientId?: string;
+  clientSecretConfigured: boolean;
+  certificateConfigured: boolean;
+  verifiedDomain?: string;
+  domainVerified: boolean;
+  enforceSso: boolean;
+  allowPasswordFallback: boolean;
+  attributeMappingJson?: string;
+  roleMappingJson?: string;
+  status: string;
+  verifiedAt?: string;
+  lastError?: string;
+}
+
+export const ecosystemApi = {
+  // Developer Portal
+  getProfile: async (): Promise<DeveloperAccountDto> => (await apiClient.get('/developer/profile')).data.data,
+  saveProfile: async (payload: { organizationId?: number; companyName?: string; website?: string; bio?: string }): Promise<DeveloperAccountDto> =>
+    (await apiClient.post('/developer/profile', payload)).data.data,
+  listApplications: async (organizationId?: number): Promise<DeveloperApplicationDto[]> =>
+    (await apiClient.get('/developer/applications', { params: organizationId ? { organizationId } : undefined })).data.data,
+  createApplication: async (payload: { organizationId?: number; name: string; description?: string; appType?: string; scopes?: string[]; homepageUrl?: string; webhookUrl?: string }): Promise<DeveloperApplicationDto> =>
+    (await apiClient.post('/developer/applications', payload)).data.data,
+  submitApplication: async (id: number): Promise<DeveloperApplicationDto> =>
+    (await apiClient.post(`/developer/applications/${id}/submit`)).data.data,
+  archiveApplication: async (id: number): Promise<DeveloperApplicationDto> =>
+    (await apiClient.post(`/developer/applications/${id}/archive`)).data.data,
+
+  // API Keys & Usage
+  listApiKeys: async (organizationId?: number): Promise<ApiKeyViewDto[]> =>
+    (await apiClient.get('/developer/api-keys', { params: organizationId ? { organizationId } : undefined })).data.data,
+  createApiKey: async (payload: { organizationId?: number; developerAppId?: number; name: string; scopes: string[]; sandbox?: boolean; rateLimitPerMinute?: number; expiresInDays?: number }): Promise<ApiKeyViewDto> =>
+    (await apiClient.post('/developer/api-keys', payload)).data.data,
+  revokeApiKey: async (id: number): Promise<void> => {
+    await apiClient.delete(`/developer/api-keys/${id}`);
+  },
+  getApiUsage: async (organizationId?: number) =>
+    (await apiClient.get('/developer/api-usage', { params: organizationId ? { organizationId } : undefined })).data.data,
+
+  // OAuth Clients
+  listOAuthClients: async (organizationId?: number): Promise<OAuthClientDto[]> =>
+    (await apiClient.get('/developer/oauth-clients', { params: organizationId ? { organizationId } : undefined })).data.data,
+  createOAuthClient: async (payload: { organizationId?: number; developerAppId: number; clientName: string; redirectUris: string[]; allowedScopes: string[]; pkceRequired?: boolean }): Promise<OAuthClientDto> =>
+    (await apiClient.post('/developer/oauth-clients', payload)).data.data,
+
+  // Webhooks
+  listWebhooks: async (organizationId?: number): Promise<WebhookEndpointDto[]> =>
+    (await apiClient.get('/developer/webhooks', { params: organizationId ? { organizationId } : undefined })).data.data,
+  createWebhook: async (payload: { organizationId?: number; developerAppId?: number; url: string; events: string[]; description?: string }): Promise<WebhookEndpointDto> =>
+    (await apiClient.post('/developer/webhooks', payload)).data.data,
+  toggleWebhook: async (id: number, enabled: boolean): Promise<WebhookEndpointDto> =>
+    (await apiClient.put(`/developer/webhooks/${id}/toggle`, { enabled })).data.data,
+  listWebhookDeliveries: async (id: number): Promise<WebhookDeliveryDto[]> =>
+    (await apiClient.get(`/developer/webhooks/${id}/deliveries`)).data.data,
+  testWebhook: async (id: number, eventType = 'job.updated'): Promise<WebhookDeliveryDto> =>
+    (await apiClient.post(`/developer/webhooks/${id}/test`, { eventType })).data.data,
+  replayWebhookDelivery: async (deliveryId: number): Promise<WebhookDeliveryDto> =>
+    (await apiClient.post(`/developer/webhooks/deliveries/${deliveryId}/replay`)).data.data,
+
+  // Public API OpenAPI Meta
+  getPublicOpenApiSpec: async () => {
+    const baseRoot = (apiClient.defaults.baseURL || '').replace(/\/api\/v1\/?$/, '');
+    const res = await apiClient.get(`${baseRoot}/api/public/v2/meta/openapi`);
+    return res.data.data;
+  },
+
+  // Integration Marketplace
+  listMarketplace: async (category?: string): Promise<MarketplaceCatalogDto[]> =>
+    (await apiClient.get('/marketplace/integrations', { params: category ? { category } : undefined })).data.data,
+  installIntegration: async (payload: { organizationId?: number; integrationKey: string; endpointUrl?: string; credentialToken?: string; configSummary?: string; verifyNow?: boolean }): Promise<MarketplaceCatalogDto> =>
+    (await apiClient.post('/marketplace/installations', payload)).data.data,
+  disconnectIntegration: async (integrationKey: string): Promise<MarketplaceCatalogDto> =>
+    (await apiClient.delete(`/marketplace/installations/${integrationKey}`)).data.data,
+  triggerIntegrationWorkflow: async (payload: { organizationId?: number; integrationKey: string; eventType: string; payloadSummary?: string }) =>
+    (await apiClient.post('/marketplace/workflows/trigger', payload)).data.data,
+
+  // White-Label & Domains
+  listBrandingVersions: async (): Promise<WhiteLabelConfigDto[]> =>
+    (await apiClient.get('/enterprise/branding')).data.data,
+  saveBrandingDraft: async (payload: Partial<WhiteLabelConfigDto>): Promise<WhiteLabelConfigDto> =>
+    (await apiClient.post('/enterprise/branding', payload)).data.data,
+  publishBranding: async (id: number): Promise<WhiteLabelConfigDto> =>
+    (await apiClient.post(`/enterprise/branding/${id}/publish`)).data.data,
+  rollbackBranding: async (id: number): Promise<WhiteLabelConfigDto> =>
+    (await apiClient.post(`/enterprise/branding/${id}/rollback`)).data.data,
+  listDomains: async (): Promise<CustomDomainDto[]> =>
+    (await apiClient.get('/enterprise/domains')).data.data,
+  registerDomain: async (domainName: string): Promise<CustomDomainDto> =>
+    (await apiClient.post('/enterprise/domains', { domainName })).data.data,
+  verifyDomain: async (id: number): Promise<CustomDomainDto> =>
+    (await apiClient.post(`/enterprise/domains/${id}/verify`)).data.data,
+  suspendDomain: async (id: number): Promise<CustomDomainDto> =>
+    (await apiClient.post(`/enterprise/domains/${id}/suspend`)).data.data,
+
+  // Enterprise SSO
+  getSsoConfig: async (): Promise<SsoConfigDto> =>
+    (await apiClient.get('/enterprise/sso')).data.data,
+  saveSsoConfig: async (payload: Record<string, unknown>): Promise<SsoConfigDto> =>
+    (await apiClient.put('/enterprise/sso', payload)).data.data,
+  verifySsoConfig: async (activate = false): Promise<SsoConfigDto> =>
+    (await apiClient.post('/enterprise/sso/verify', { activate })).data.data,
+
+  // Partner Portal
+  listPartners: async () => (await apiClient.get('/partners')).data.data,
+  registerPartner: async (payload: { name: string; website?: string; contactEmail?: string; description?: string }) =>
+    (await apiClient.post('/partners', payload)).data.data,
+  submitPartnerApp: async (payload: { partnerOrgId: number; title: string; category: string; submissionNotes?: string }) =>
+    (await apiClient.post('/partners/applications', payload)).data.data,
+
+  // Admin Console
+  getMarketplaceAdminDashboard: async () => (await apiClient.get('/admin/marketplace')).data.data,
+  reviewDevApp: async (id: number, status: string, notes?: string) =>
+    (await apiClient.put(`/admin/developers/applications/${id}/review`, { status, notes })).data.data,
+  verifyPartner: async (id: number, verificationStatus: string, partnerTier?: string) =>
+    (await apiClient.put(`/admin/partners/${id}/verify`, { verificationStatus, partnerTier })).data.data,
+  reviewPartnerApp: async (id: number, status: string, notes?: string) =>
+    (await apiClient.put(`/admin/partners/applications/${id}/review`, { status, notes })).data.data,
+  toggleCatalogVisibility: async (id: number, published: boolean) =>
+    (await apiClient.put(`/admin/integrations/${id}/visibility`, { published })).data.data,
+};

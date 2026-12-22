@@ -4,7 +4,9 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { LoginPage } from '@/pages/Auth/LoginPage';
 import { RegisterPage } from '@/pages/Auth/RegisterPage';
+import { WelcomePage } from '@/pages/Welcome/WelcomePage';
 import { DashboardPage } from '@/pages/Dashboard/DashboardPage';
+import { useAuth } from '@/context/AuthContext';
 import { CandidatesPage } from '@/pages/Candidates/CandidatesPage';
 import { JobsPage } from '@/pages/Jobs/JobsPage';
 import { ApplicationsPage } from '@/pages/Recruitment/ApplicationsPage';
@@ -31,15 +33,30 @@ import { SupportCenterPage } from '@/pages/Enterprise/SupportCenterPage';
 import { PrivacyGovernancePage } from '@/pages/Enterprise/PrivacyGovernancePage';
 import { PlatformAdminConsolePage } from '@/pages/Platform/PlatformAdminConsolePage';
 import { AiGovernanceAdminPage } from '@/pages/Platform/AiGovernanceAdminPage';
+import { DeveloperPortalPage } from '@/pages/Ecosystem/DeveloperPortalPage';
+import { IntegrationMarketplacePage } from '@/pages/Ecosystem/IntegrationMarketplacePage';
+import { WhiteLabelAndSsoPage } from '@/pages/Ecosystem/WhiteLabelAndSsoPage';
+import { PartnerPortalPage } from '@/pages/Ecosystem/PartnerPortalPage';
+import { MarketplaceAdminPage } from '@/pages/Ecosystem/MarketplaceAdminPage';
+
+const RootLanding: React.FC = () => {
+  const { isAuthenticated } = useAuth();
+  if (!isAuthenticated) {
+    return <WelcomePage />;
+  }
+  return <Navigate to="/dashboard" replace />;
+};
 
 export const AppRoutes: React.FC = () => {
   return (
     <Routes>
+      <Route path="/welcome" element={<WelcomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/" element={<RootLanding />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path="/" element={<DashboardPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/candidates" element={<CandidatesPage />} />
           <Route path="/applications" element={<ApplicationsPage />} />
@@ -64,6 +81,11 @@ export const AppRoutes: React.FC = () => {
           <Route path="/privacy" element={<PrivacyGovernancePage />} />
           <Route path="/admin" element={<PlatformAdminConsolePage />} />
           <Route path="/admin/ai" element={<AiGovernanceAdminPage />} />
+          <Route path="/developer" element={<DeveloperPortalPage />} />
+          <Route path="/marketplace" element={<IntegrationMarketplacePage />} />
+          <Route path="/enterprise/whitelabel-sso" element={<WhiteLabelAndSsoPage />} />
+          <Route path="/partners" element={<PartnerPortalPage />} />
+          <Route path="/admin/marketplace" element={<MarketplaceAdminPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

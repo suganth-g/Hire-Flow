@@ -129,6 +129,11 @@ export const RegisterPage: React.FC = () => {
             Sign in
           </Link>
         </p>
+        <p className="mt-2 text-center text-xs text-slate-400">
+          <Link to="/welcome" className="hover:text-slate-600">
+            ← Back to Welcome Page
+          </Link>
+        </p>
       </div>
     </div>
   );

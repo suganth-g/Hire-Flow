@@ -37,24 +37,83 @@ public class InterviewAiPreparation extends BaseEntity {
     @Column(name = "created_by_email", nullable = false)
     private String createdByEmail;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public Long getInterviewId() { return interviewId; }
-    public void setInterviewId(Long interviewId) { this.interviewId = interviewId; }
-    public Long getOrganizationId() { return organizationId; }
-    public void setOrganizationId(Long organizationId) { this.organizationId = organizationId; }
-    public String getJobRole() { return jobRole; }
-    public void setJobRole(String jobRole) { this.jobRole = jobRole; }
-    public String getDifficulty() { return difficulty; }
-    public void setDifficulty(String difficulty) { this.difficulty = difficulty; }
-    public String getSuggestedQuestionsJson() { return suggestedQuestionsJson; }
-    public void setSuggestedQuestionsJson(String suggestedQuestionsJson) { this.suggestedQuestionsJson = suggestedQuestionsJson; }
-    public String getCustomQuestionsJson() { return customQuestionsJson; }
-    public void setCustomQuestionsJson(String customQuestionsJson) { this.customQuestionsJson = customQuestionsJson; }
-    public String getInterviewerNotes() { return interviewerNotes; }
-    public void setInterviewerNotes(String interviewerNotes) { this.interviewerNotes = interviewerNotes; }
-    public String getPrepSummary() { return prepSummary; }
-    public void setPrepSummary(String prepSummary) { this.prepSummary = prepSummary; }
-    public String getCreatedByEmail() { return createdByEmail; }
-    public void setCreatedByEmail(String createdByEmail) { this.createdByEmail = createdByEmail; }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getInterviewId() {
+        return interviewId;
+    }
+
+    public void setInterviewId(Long interviewId) {
+        this.interviewId = interviewId;
+    }
+
+    public Long getOrganizationId() {
+        return organizationId;
+    }
+
+    public void setOrganizationId(Long organizationId) {
+        this.organizationId = organizationId;
+    }
+
+    public String getJobRole() {
+        return jobRole;
+    }
+
+    public void setJobRole(String jobRole) {
+        this.jobRole = jobRole;
+    }
+
+    public String getDifficulty() {
+        return difficulty;
+    }
+
+    public void setDifficulty(String difficulty) {
+        this.difficulty = difficulty;
+    }
+
+    public String getSuggestedQuestionsJson() {
+        return suggestedQuestionsJson;
+    }
+
+    public void setSuggestedQuestionsJson(String suggestedQuestionsJson) {
+        this.suggestedQuestionsJson = suggestedQuestionsJson;
+    }
+
+    public String getCustomQuestionsJson() {
+        return customQuestionsJson;
+    }
+
+    public void setCustomQuestionsJson(String customQuestionsJson) {
+        this.customQuestionsJson = customQuestionsJson;
+    }
+
+    public String getInterviewerNotes() {
+        return interviewerNotes;
+    }
+
+    public void setInterviewerNotes(String interviewerNotes) {
+        this.interviewerNotes = interviewerNotes;
+    }
+
+    public String getPrepSummary() {
+        return prepSummary;
+    }
+
+    public void setPrepSummary(String prepSummary) {
+        this.prepSummary = prepSummary;
+    }
+
+    public String getCreatedByEmail() {
+        return createdByEmail;
+    }
+
+    public void setCreatedByEmail(String createdByEmail) {
+        this.createdByEmail = createdByEmail;
+    }
 }

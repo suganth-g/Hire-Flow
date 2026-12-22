@@ -52,6 +52,10 @@ app:
     id: ${APP_INSTANCE_ID:hireflow-node-1}
   tenancy:
     strict-isolation: ${APP_TENANCY_STRICT_ISOLATION:false}
+  ecosystem:
+    encryption-key: ${APP_ECOSYSTEM_ENCRYPTION_KEY:}
+    webhooks:
+      allow-localhost-for-test: false
   database:
     read-replica:
       enabled: ${APP_DB_READ_REPLICA_ENABLED:false}

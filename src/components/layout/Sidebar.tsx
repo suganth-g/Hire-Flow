@@ -30,6 +30,10 @@ import {
   Activity,
   Cpu,
   Workflow,
+  Blocks,
+  Palette,
+  Handshake,
+  Store,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
@@ -51,7 +55,7 @@ const navGroups: NavGroup[] = [
   {
     title: 'OVERVIEW',
     items: [
-      { label: 'Dashboard', to: '/', icon: LayoutDashboard },
+      { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
       { label: 'Analytics', to: '/analytics', icon: BarChart3 },
       { label: 'Reports', to: '/reports', icon: FileBarChart },
     ],
@@ -101,6 +105,16 @@ const navGroups: NavGroup[] = [
       { label: 'Privacy & Data', to: '/privacy', icon: ShieldCheck },
       { label: 'Platform Console', to: '/admin', icon: Activity, roles: ['ADMIN'] },
       { label: 'AI Governance', to: '/admin/ai', icon: Cpu, roles: ['ADMIN'] },
+    ],
+  },
+  {
+    title: 'ECOSYSTEM',
+    items: [
+      { label: 'Developer Portal', to: '/developer', icon: Code2 },
+      { label: 'Marketplace', to: '/marketplace', icon: Blocks },
+      { label: 'White-Label & SSO', to: '/enterprise/whitelabel-sso', icon: Palette },
+      { label: 'Partner Portal', to: '/partners', icon: Handshake },
+      { label: 'Marketplace Admin', to: '/admin/marketplace', icon: Store, roles: ['ADMIN'] },
     ],
   },
   {

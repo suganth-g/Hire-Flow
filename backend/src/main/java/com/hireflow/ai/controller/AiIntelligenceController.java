@@ -25,14 +25,15 @@ public class AiIntelligenceController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> status() {
         return ResponseEntity.ok(ApiResponse.ok(Map.of(
                 "configured", aiService.isProviderConfigured(),
-                "provider", "OPENAI_COMPATIBLE"
-        )));
+                "provider", "OPENAI_COMPATIBLE")));
     }
 
     @PostMapping("/interviews/{interviewId}/summary")
-    public ResponseEntity<ApiResponse<SummaryDto>> generateSummary(Authentication auth, @PathVariable Long interviewId) {
+    public ResponseEntity<ApiResponse<SummaryDto>> generateSummary(Authentication auth,
+            @PathVariable Long interviewId) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("AI summary generated", aiService.generateInterviewSummary(auth.getName(), interviewId)));
+                .body(ApiResponse.ok("AI summary generated",
+                        aiService.generateInterviewSummary(auth.getName(), interviewId)));
     }
 
     @GetMapping("/interviews/{interviewId}/summary")

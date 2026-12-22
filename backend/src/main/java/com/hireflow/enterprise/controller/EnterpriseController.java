@@ -29,6 +29,7 @@ import java.util.Map;
 @RequestMapping("/api/v1")
 public class EnterpriseController {
 
+    public record OrganizationSummaryDto(Long id, String name, String slug, String industry, String website, String status, Instant createdAt) {}
     public record JobDto(Long id, Long organizationId, String title, String description, String department, String location, String employmentType, String status, int vacancies, Instant createdAt) {}
     public record AuditLogDto(Long id, Long organizationId, String actorEmail, String action, String resourceType, String resourceId, Instant createdAt) {}
 
@@ -56,15 +57,19 @@ public class EnterpriseController {
 
     @GetMapping("/organizations")
     @Transactional(readOnly = true)
-    public ResponseEntity<ApiResponse<List<Organization>>> listOrganizations(Authentication auth) {
+    public ResponseEntity<ApiResponse<List<OrganizationSummaryDto>>> listOrganizations(Authentication auth) {
         User user = userService.getAuthenticatedUser(auth.getName());
-        if (tenantAccess.isPlatformAdmin(user)) {
-            return ResponseEntity.ok(ApiResponse.ok(orgRepository.findAll()));
-        }
-        List<Organization> memberOrgs = tenantAccess.getActiveMemberships(user.getId()).stream()
-                .map(OrganizationMembership::getOrganization)
+        List<Organization> orgs = tenantAccess.isPlatformAdmin(user)
+                ? orgRepository.findAll()
+                : tenantAccess.getActiveMemberships(user.getId()).stream()
+                        .map(OrganizationMembership::getOrganization)
+                        .toList();
+        List<OrganizationSummaryDto> result = orgs.stream()
+                .map(o -> new OrganizationSummaryDto(
+                        o.getId(), o.getName(), o.getSlug(), o.getIndustry(),
+                        o.getWebsite(), o.getStatus(), o.getCreatedAt()))
                 .toList();
-        return ResponseEntity.ok(ApiResponse.ok(memberOrgs));
+        return ResponseEntity.ok(ApiResponse.ok(result));
     }
 
     @PreAuthorize("hasRole('ADMIN')")

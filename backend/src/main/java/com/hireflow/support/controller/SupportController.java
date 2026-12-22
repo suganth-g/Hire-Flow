@@ -12,7 +12,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.util.List;
 
 @RestController
@@ -32,7 +31,8 @@ public class SupportController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String priority,
             @RequestParam(required = false) String search) {
-        return ResponseEntity.ok(ApiResponse.ok(supportService.listTickets(auth.getName(), organizationId, status, priority, search)));
+        return ResponseEntity.ok(
+                ApiResponse.ok(supportService.listTickets(auth.getName(), organizationId, status, priority, search)));
     }
 
     @PostMapping("/tickets")
@@ -53,11 +53,13 @@ public class SupportController {
             Authentication auth,
             @PathVariable Long id,
             @RequestBody UpdateTicketRequest request) {
-        return ResponseEntity.ok(ApiResponse.ok("Ticket updated", supportService.updateTicket(auth.getName(), id, request)));
+        return ResponseEntity
+                .ok(ApiResponse.ok("Ticket updated", supportService.updateTicket(auth.getName(), id, request)));
     }
 
     @GetMapping("/tickets/{id}/messages")
-    public ResponseEntity<ApiResponse<List<SupportMessageDto>>> listMessages(Authentication auth, @PathVariable Long id) {
+    public ResponseEntity<ApiResponse<List<SupportMessageDto>>> listMessages(Authentication auth,
+            @PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.ok(supportService.getMessages(auth.getName(), id)));
     }
 
@@ -77,7 +79,8 @@ public class SupportController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(required = false) String note) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("Attachment uploaded", supportService.uploadAttachment(auth.getName(), id, file, note)));
+                .body(ApiResponse.ok("Attachment uploaded",
+                        supportService.uploadAttachment(auth.getName(), id, file, note)));
     }
 
     @GetMapping("/tickets/{id}/attachments/{fileName}")

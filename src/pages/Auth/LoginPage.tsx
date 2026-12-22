@@ -95,6 +95,11 @@ export const LoginPage: React.FC = () => {
             Create account
           </Link>
         </p>
+        <p className="mt-2 text-center text-xs text-slate-400">
+          <Link to="/welcome" className="hover:text-slate-600">
+            ← Back to Welcome Page
+          </Link>
+        </p>
       </div>
     </div>
   );
