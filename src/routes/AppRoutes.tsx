@@ -38,6 +38,15 @@ import { IntegrationMarketplacePage } from '@/pages/Ecosystem/IntegrationMarketp
 import { WhiteLabelAndSsoPage } from '@/pages/Ecosystem/WhiteLabelAndSsoPage';
 import { PartnerPortalPage } from '@/pages/Ecosystem/PartnerPortalPage';
 import { MarketplaceAdminPage } from '@/pages/Ecosystem/MarketplaceAdminPage';
+import { WorkflowManagementPage } from '@/pages/Workflows/WorkflowManagementPage';
+import { WorkflowBuilderPage } from '@/pages/Workflows/WorkflowBuilderPage';
+import { WorkflowExecutionPage } from '@/pages/Workflows/WorkflowExecutionPage';
+import { WorkflowExecutionDetailsPage } from '@/pages/Workflows/WorkflowExecutionDetailsPage';
+import { ApprovalManagementPage } from '@/pages/Workflows/ApprovalManagementPage';
+import { PendingApprovalsPage } from '@/pages/Workflows/PendingApprovalsPage';
+import { EscalationManagementPage } from '@/pages/Workflows/EscalationManagementPage';
+import { CommunicationTemplatePage } from '@/pages/Workflows/CommunicationTemplatePage';
+import { RecruitmentAutomationAnalyticsPage } from '@/pages/Workflows/RecruitmentAutomationAnalyticsPage';
 
 const RootLanding: React.FC = () => {
   const { isAuthenticated } = useAuth();
@@ -86,6 +95,16 @@ export const AppRoutes: React.FC = () => {
           <Route path="/enterprise/whitelabel-sso" element={<WhiteLabelAndSsoPage />} />
           <Route path="/partners" element={<PartnerPortalPage />} />
           <Route path="/admin/marketplace" element={<MarketplaceAdminPage />} />
+          <Route path="/workflows" element={<WorkflowManagementPage />} />
+          <Route path="/workflows/builder" element={<WorkflowBuilderPage />} />
+          <Route path="/workflows/builder/:id" element={<WorkflowBuilderPage />} />
+          <Route path="/workflows/executions" element={<WorkflowExecutionPage />} />
+          <Route path="/workflows/executions/:id" element={<WorkflowExecutionDetailsPage />} />
+          <Route path="/workflows/approvals" element={<ApprovalManagementPage />} />
+          <Route path="/workflows/pending-approvals" element={<PendingApprovalsPage />} />
+          <Route path="/workflows/escalations" element={<EscalationManagementPage />} />
+          <Route path="/workflows/templates" element={<CommunicationTemplatePage />} />
+          <Route path="/workflows/analytics" element={<RecruitmentAutomationAnalyticsPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

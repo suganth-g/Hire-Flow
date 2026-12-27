@@ -7,6 +7,8 @@ import com.hireflow.common.exception.ResourceNotFoundException;
 import com.hireflow.enterprise.entity.JobPosting;
 import com.hireflow.enterprise.repository.JobPostingRepository;
 import com.hireflow.enterprise.service.TenantAccessService;
+import com.hireflow.workflow.event.RecruitmentWorkflowEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -30,14 +32,17 @@ public class RecruitmentApplicationController {
     private final JdbcTemplate jdbcTemplate;
     private final JobPostingRepository jobRepository;
     private final TenantAccessService tenantAccess;
+    private final ApplicationEventPublisher eventPublisher;
 
     public RecruitmentApplicationController(
             JdbcTemplate jdbcTemplate,
             JobPostingRepository jobRepository,
-            TenantAccessService tenantAccess) {
+            TenantAccessService tenantAccess,
+            ApplicationEventPublisher eventPublisher) {
         this.jdbcTemplate = jdbcTemplate;
         this.jobRepository = jobRepository;
         this.tenantAccess = tenantAccess;
+        this.eventPublisher = eventPublisher;
     }
 
     @GetMapping
@@ -140,6 +145,18 @@ public class RecruitmentApplicationController {
         );
         tenantAccess.recordAudit(job.getOrganization(), candidate.getEmail(), "SUBMIT_APPLICATION", "APPLICATION", String.valueOf(appId));
 
+        eventPublisher.publishEvent(new RecruitmentWorkflowEvent(
+                job.getOrganization().getId(),
+                appId,
+                candidate.getId(),
+                null,
+                null,
+                candidate.getEmail(),
+                "APPLICATION_SUBMITTED",
+                "app-submit-" + appId,
+                Map.of("application.stage", "APPLIED", "job.vacancies", job.getVacancies())
+        ));
+
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Application submitted", Map.of("id", appId, "jobId", jobId, "stage", "APPLIED")));
     }
@@ -174,6 +191,18 @@ public class RecruitmentApplicationController {
                 id, prevStage, nextStage, actor.getId()
         );
         tenantAccess.recordAudit(org, actor.getEmail(), "MOVE_STAGE:" + prevStage + "->" + nextStage, "APPLICATION", String.valueOf(id));
+
+        eventPublisher.publishEvent(new RecruitmentWorkflowEvent(
+                orgId,
+                id,
+                null,
+                null,
+                null,
+                actor.getEmail(),
+                "STAGE_CHANGED",
+                "app-stage-" + id + "-" + nextStage,
+                Map.of("application.stage", nextStage)
+        ));
         return ResponseEntity.ok(ApiResponse.ok("Stage updated", Map.of("id", id, "stage", nextStage)));
     }
 }

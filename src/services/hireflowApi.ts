@@ -1583,3 +1583,527 @@ export const ecosystemApi = {
   toggleCatalogVisibility: async (id: number, published: boolean) =>
     (await apiClient.put(`/admin/integrations/${id}/visibility`, { published })).data.data,
 };
+
+// Phase 18: Recruitment Workflow Automation & Intelligent Hiring Operations
+export type WorkflowNodeType =
+  | 'START'
+  | 'APPLICATION_RECEIVED'
+  | 'RESUME_REVIEW'
+  | 'ELIGIBILITY_CHECK'
+  | 'RECRUITER_SCREENING'
+  | 'CODING_ASSESSMENT'
+  | 'TECHNICAL_INTERVIEW'
+  | 'HR_INTERVIEW'
+  | 'HIRING_MANAGER_REVIEW'
+  | 'APPROVAL'
+  | 'OFFER_PREPARATION'
+  | 'MANUAL_DECISION'
+  | 'NOTIFICATION'
+  | 'END';
+
+export interface WorkflowConditionRuleDto {
+  field: string;
+  operator: string;
+  value: string;
+}
+
+export interface WorkflowNodeDto {
+  id?: number;
+  nodeKey: string;
+  nodeType: WorkflowNodeType | string;
+  label: string;
+  description?: string;
+  stageOrder: number;
+  positionX: number;
+  positionY: number;
+  allowedRoles: string[];
+  entryConditionsJson?: string;
+  exitConditionsJson?: string;
+  actionConfigJson?: string;
+  slaHours: number;
+  timeoutHours: number;
+  maxRetries: number;
+  requiresHumanDecision: boolean;
+}
+
+export interface WorkflowConnectionDto {
+  id?: number;
+  sourceNodeKey: string;
+  targetNodeKey: string;
+  conditionLabel?: string;
+  conditionRuleJson?: string;
+  priorityOrder: number;
+}
+
+export interface WorkflowVersionDto {
+  id: number;
+  versionNumber: number;
+  status: string;
+  changeNotes?: string;
+  definitionChecksum?: string;
+  valid: boolean;
+  validationSummary?: string;
+  publishedAt?: string;
+  publishedByEmail?: string;
+  nodes: WorkflowNodeDto[];
+  connections: WorkflowConnectionDto[];
+}
+
+export interface WorkflowSummaryDto {
+  id: number;
+  organizationId: number;
+  name: string;
+  slug: string;
+  description?: string;
+  category: string;
+  status: string;
+  activeVersion: number;
+  publishedVersion?: number;
+  defaultJobType?: string;
+  stageCount: number;
+  ruleCount: number;
+  executionCount: number;
+  createdByEmail: string;
+  updatedAt: string;
+}
+
+export interface WorkflowValidationDto {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+  nodeCount: number;
+  connectionCount: number;
+}
+
+export interface WorkflowDetailDto {
+  summary: WorkflowSummaryDto;
+  activeDraftOrVersion?: WorkflowVersionDto;
+  versions: WorkflowVersionDto[];
+  validation: WorkflowValidationDto;
+}
+
+export interface WorkflowRuleDto {
+  id: number;
+  organizationId: number;
+  workflowId?: number;
+  name: string;
+  ruleCategory: string;
+  triggerEvent: string;
+  conditionField?: string;
+  conditionOperator?: string;
+  conditionValue?: string;
+  actionType: string;
+  actionConfigJson: string;
+  requiresHumanApproval: boolean;
+  priorityOrder: number;
+  enabled: boolean;
+  updatedAt: string;
+}
+
+export interface WorkflowExecutionStepDto {
+  id: number;
+  nodeKey: string;
+  nodeType: string;
+  nodeLabel: string;
+  stepOrder: number;
+  status: string;
+  attemptCount: number;
+  durationMs: number;
+  dueAt?: string;
+  startedAt?: string;
+  completedAt?: string;
+  inputSummary?: string;
+  outputSummary?: string;
+  errorMessage?: string;
+}
+
+export interface WorkflowExecutionDto {
+  id: number;
+  organizationId: number;
+  workflowId: number;
+  workflowName: string;
+  workflowVersionId: number;
+  versionNumber: number;
+  applicationId?: number;
+  interviewId?: number;
+  assessmentId?: number;
+  triggerEvent: string;
+  idempotencyKey: string;
+  currentNodeKey?: string;
+  status: string;
+  attemptCount: number;
+  maxAttempts: number;
+  lockOwner?: string;
+  timeoutAt?: string;
+  startedAt?: string;
+  completedAt?: string;
+  triggeredByEmail: string;
+  errorMessage?: string;
+  deadLetterReason?: string;
+  deduplicated: boolean;
+  steps: WorkflowExecutionStepDto[];
+  createdAt: string;
+}
+
+export interface ApprovalLevelConfigDto {
+  level: number;
+  role: string;
+  slaHours: number;
+}
+
+export interface ApprovalWorkflowDto {
+  id: number;
+  organizationId: number;
+  name: string;
+  approvalType: string;
+  approvalMode: string;
+  levels: ApprovalLevelConfigDto[];
+  slaHours: number;
+  allowDelegation: boolean;
+  enabled: boolean;
+  updatedAt: string;
+}
+
+export interface ApprovalDecisionDto {
+  id: number;
+  levelNumber: number;
+  decision: string;
+  actorEmail: string;
+  actorRole: string;
+  delegatedFromEmail?: string;
+  comments?: string;
+  rejectionReason?: string;
+  decidedAt: string;
+}
+
+export interface ApprovalRequestDto {
+  id: number;
+  organizationId: number;
+  approvalWorkflowId?: number;
+  executionId?: number;
+  applicationId?: number;
+  approvalType: string;
+  title: string;
+  description?: string;
+  requestedByEmail: string;
+  targetResourceType: string;
+  targetResourceId?: string;
+  currentLevel: number;
+  totalLevels: number;
+  assignedRole: string;
+  delegatedToEmail?: string;
+  status: string;
+  dueAt?: string;
+  escalatedAt?: string;
+  completedAt?: string;
+  decisions: ApprovalDecisionDto[];
+  createdAt: string;
+}
+
+export interface AssignmentOperationDto {
+  id: number;
+  organizationId: number;
+  executionId?: number;
+  applicationId?: number;
+  assignmentType: string;
+  interviewId?: number;
+  assessmentId?: number;
+  candidateEmail: string;
+  panelEmails?: string;
+  evaluatorEmail?: string;
+  status: string;
+  dueAt?: string;
+  feedbackSubmitted: boolean;
+  escalated: boolean;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface AvailabilityCheckDto {
+  email: string;
+  registeredUser: boolean;
+  hasAvailabilityWindows: boolean;
+  hasConflictAtRequestedTime: boolean;
+  detail: string;
+}
+
+export interface CommunicationTemplateDto {
+  id: number;
+  organizationId: number;
+  templateKey: string;
+  name: string;
+  channel: string;
+  category: string;
+  subjectTemplate: string;
+  bodyTemplate: string;
+  allowedVariables: string;
+  version: number;
+  status: string;
+  updatedAt: string;
+}
+
+export interface CommunicationDeliveryDto {
+  id: number;
+  organizationId: number;
+  templateId?: number;
+  executionId?: number;
+  channel: string;
+  recipientEmail: string;
+  subjectRendered: string;
+  bodyRendered: string;
+  status: string;
+  attemptCount: number;
+  providerResponse?: string;
+  errorMessage?: string;
+  deliveredAt?: string;
+  createdAt: string;
+}
+
+export interface EscalationPolicyDto {
+  id: number;
+  organizationId: number;
+  name: string;
+  targetType: string;
+  slaHours: number;
+  reminderIntervalHours: number;
+  escalateToRole: string;
+  escalateToEmail?: string;
+  notifyChannels: string;
+  enabled: boolean;
+  updatedAt: string;
+}
+
+export interface EscalationHistoryDto {
+  id: number;
+  organizationId: number;
+  policyId?: number;
+  executionId?: number;
+  targetType: string;
+  targetId: string;
+  targetLabel: string;
+  dueAt?: string;
+  overdueMinutes: number;
+  escalatedToEmail: string;
+  actionTaken: string;
+  status: string;
+  resolvedAt?: string;
+  createdAt: string;
+}
+
+export interface WorkflowAnalyticsDto {
+  activeWorkflows: number;
+  draftWorkflows: number;
+  totalExecutions: number;
+  successfulExecutions: number;
+  failedExecutions: number;
+  deadLetterExecutions: number;
+  pendingExecutions: number;
+  automationFailureRatePercent: number;
+  pendingApprovals: number;
+  avgApprovalTurnaroundHours: number;
+  overdueActionsCount: number;
+  openEscalationsCount: number;
+  stageMetrics: Array<{
+    stageName: string;
+    totalSteps: number;
+    completedSteps: number;
+    pendingOrWaiting: number;
+    failedSteps: number;
+    avgDurationMs: number;
+  }>;
+  candidateStageCounts: Record<string, number>;
+  bottlenecks: string[];
+}
+
+export interface WorkflowAuditEventDto {
+  id: number;
+  organizationId: number;
+  actorEmail: string;
+  category: string;
+  eventType: string;
+  resourceType: string;
+  resourceId?: string;
+  severity: string;
+  details: string;
+  createdAt: string;
+}
+
+export const workflowOpsApi = {
+  // Builder
+  listWorkflows: async (status?: string, organizationId?: number): Promise<WorkflowSummaryDto[]> =>
+    (await apiClient.get('/workflows', { params: { ...(status ? { status } : {}), ...(organizationId ? { organizationId } : {}) } })).data.data,
+  getWorkflow: async (id: number, organizationId?: number): Promise<WorkflowDetailDto> =>
+    (await apiClient.get(`/workflows/${id}`, { params: organizationId ? { organizationId } : undefined })).data.data,
+  createWorkflow: async (payload: {
+    organizationId?: number;
+    name: string;
+    description?: string;
+    category?: string;
+    defaultJobType?: string;
+    nodes?: Array<Record<string, unknown>>;
+    connections?: Array<Record<string, unknown>>;
+  }): Promise<WorkflowDetailDto> => (await apiClient.post('/workflows', payload)).data.data,
+  saveDraft: async (id: number, payload: {
+    organizationId?: number;
+    name?: string;
+    description?: string;
+    changeNotes?: string;
+    nodes: Array<Record<string, unknown>>;
+    connections: Array<Record<string, unknown>>;
+  }): Promise<WorkflowDetailDto> => (await apiClient.put(`/workflows/${id}/draft`, payload)).data.data,
+  publishWorkflow: async (id: number, payload?: { organizationId?: number; changeNotes?: string; activate?: boolean }): Promise<WorkflowDetailDto> =>
+    (await apiClient.post(`/workflows/${id}/publish`, payload ?? {})).data.data,
+  duplicateWorkflow: async (id: number, organizationId?: number): Promise<WorkflowDetailDto> =>
+    (await apiClient.post(`/workflows/${id}/duplicate`, null, { params: organizationId ? { organizationId } : undefined })).data.data,
+  updateStatus: async (id: number, status: string, organizationId?: number): Promise<WorkflowSummaryDto> =>
+    (await apiClient.put(`/workflows/${id}/status`, { status, organizationId })).data.data,
+  validatePreview: async (payload: { organizationId?: number; nodes: Array<Record<string, unknown>>; connections: Array<Record<string, unknown>> }): Promise<WorkflowValidationDto> =>
+    (await apiClient.post('/workflows/validate-preview', payload)).data.data,
+
+  // Rules
+  listRules: async (organizationId?: number): Promise<WorkflowRuleDto[]> =>
+    (await apiClient.get('/workflows/rules', { params: organizationId ? { organizationId } : undefined })).data.data,
+  createRule: async (payload: {
+    organizationId?: number;
+    workflowId?: number;
+    name: string;
+    ruleCategory?: string;
+    triggerEvent: string;
+    conditionField?: string;
+    conditionOperator?: string;
+    conditionValue?: string;
+    actionType: string;
+    requiresHumanApproval?: boolean;
+  }): Promise<WorkflowRuleDto> => (await apiClient.post('/workflows/rules', payload)).data.data,
+  toggleRule: async (ruleId: number, enabled: boolean, organizationId?: number): Promise<WorkflowRuleDto> =>
+    (await apiClient.put(`/workflows/rules/${ruleId}/toggle`, { enabled, organizationId })).data.data,
+
+  // Executions
+  listExecutions: async (status?: string, organizationId?: number): Promise<WorkflowExecutionDto[]> =>
+    (await apiClient.get('/workflows/executions', { params: { ...(status ? { status } : {}), ...(organizationId ? { organizationId } : {}) } })).data.data,
+  getExecution: async (id: number, organizationId?: number): Promise<WorkflowExecutionDto> =>
+    (await apiClient.get(`/workflows/executions/${id}`, { params: organizationId ? { organizationId } : undefined })).data.data,
+  triggerExecution: async (payload: {
+    organizationId?: number;
+    workflowId?: number;
+    triggerEvent?: string;
+    idempotencyKey?: string;
+    simulateFailure?: boolean;
+    simulateTimeout?: boolean;
+  }): Promise<WorkflowExecutionDto> => (await apiClient.post('/workflows/executions/trigger', payload)).data.data,
+  retryExecution: async (id: number, organizationId?: number): Promise<WorkflowExecutionDto> =>
+    (await apiClient.post(`/workflows/executions/${id}/retry`, null, { params: organizationId ? { organizationId } : undefined })).data.data,
+  cancelExecution: async (id: number, organizationId?: number): Promise<WorkflowExecutionDto> =>
+    (await apiClient.post(`/workflows/executions/${id}/cancel`, null, { params: organizationId ? { organizationId } : undefined })).data.data,
+  submitManualDecision: async (id: number, outcome: 'PROCEED' | 'HOLD' | 'REJECT', notes?: string, organizationId?: number): Promise<WorkflowExecutionDto> =>
+    (await apiClient.post(`/workflows/executions/${id}/manual-decision`, { outcome, notes, organizationId })).data.data,
+
+  // Approvals
+  listApprovalChains: async (organizationId?: number): Promise<ApprovalWorkflowDto[]> =>
+    (await apiClient.get('/workflows/approval-chains', { params: organizationId ? { organizationId } : undefined })).data.data,
+  createApprovalChain: async (payload: {
+    organizationId?: number;
+    name: string;
+    approvalType: string;
+    approvalMode: string;
+    levels: ApprovalLevelConfigDto[];
+    slaHours?: number;
+    allowDelegation?: boolean;
+  }): Promise<ApprovalWorkflowDto> => (await apiClient.post('/workflows/approval-chains', payload)).data.data,
+  listApprovalRequests: async (pendingOnly = false, organizationId?: number): Promise<ApprovalRequestDto[]> =>
+    (await apiClient.get('/workflows/approval-requests', { params: { pendingOnly, ...(organizationId ? { organizationId } : {}) } })).data.data,
+  createApprovalRequest: async (payload: {
+    organizationId?: number;
+    approvalWorkflowId?: number;
+    approvalType: string;
+    title: string;
+    description?: string;
+    targetResourceType?: string;
+    targetResourceId?: string;
+  }): Promise<ApprovalRequestDto> => (await apiClient.post('/workflows/approval-requests', payload)).data.data,
+  decideApproval: async (id: number, payload: {
+    organizationId?: number;
+    decision: 'APPROVED' | 'REJECTED' | 'DELEGATED';
+    comments?: string;
+    rejectionReason?: string;
+    delegateToEmail?: string;
+  }): Promise<ApprovalRequestDto> => (await apiClient.post(`/workflows/approval-requests/${id}/decide`, payload)).data.data,
+
+  // Interview & Assessment Operations
+  listAssignments: async (organizationId?: number): Promise<AssignmentOperationDto[]> =>
+    (await apiClient.get('/workflows/operations/assignments', { params: organizationId ? { organizationId } : undefined })).data.data,
+  checkAvailability: async (emails: string[], requestedAt?: string, organizationId?: number): Promise<AvailabilityCheckDto[]> =>
+    (await apiClient.post('/workflows/operations/availability', { emails, requestedAt, organizationId })).data.data,
+  scheduleInterview: async (payload: {
+    organizationId?: number;
+    title: string;
+    candidateEmail: string;
+    panelEmails: string[];
+    scheduledAt: string;
+    durationMinutes?: number;
+    feedbackSlaHours?: number;
+  }): Promise<AssignmentOperationDto> => (await apiClient.post('/workflows/operations/schedule-interview', payload)).data.data,
+  assignAssessment: async (payload: {
+    organizationId?: number;
+    assessmentId: number;
+    candidateEmail: string;
+    evaluatorEmail?: string;
+    evaluationSlaHours?: number;
+    notes?: string;
+  }): Promise<AssignmentOperationDto> => (await apiClient.post('/workflows/operations/assign-assessment', payload)).data.data,
+  refreshAssignment: async (id: number, organizationId?: number): Promise<AssignmentOperationDto> =>
+    (await apiClient.post(`/workflows/operations/assignments/${id}/refresh`, null, { params: organizationId ? { organizationId } : undefined })).data.data,
+
+  // Communication Templates & Deliveries
+  listTemplates: async (organizationId?: number): Promise<CommunicationTemplateDto[]> =>
+    (await apiClient.get('/workflows/templates', { params: organizationId ? { organizationId } : undefined })).data.data,
+  saveTemplate: async (payload: {
+    organizationId?: number;
+    templateKey: string;
+    name: string;
+    channel: string;
+    category: string;
+    subjectTemplate: string;
+    bodyTemplate: string;
+    allowedVariables?: string[];
+  }): Promise<CommunicationTemplateDto> => (await apiClient.post('/workflows/templates', payload)).data.data,
+  previewTemplate: async (id: number, variables: Record<string, string>, organizationId?: number): Promise<Record<string, string>> =>
+    (await apiClient.post(`/workflows/templates/${id}/preview`, variables, { params: organizationId ? { organizationId } : undefined })).data.data,
+  dispatchTemplate: async (payload: {
+    organizationId?: number;
+    templateId?: number;
+    templateKey?: string;
+    recipientEmail: string;
+    variables: Record<string, string>;
+  }): Promise<CommunicationDeliveryDto> => (await apiClient.post('/workflows/templates/dispatch', payload)).data.data,
+  listDeliveries: async (organizationId?: number): Promise<CommunicationDeliveryDto[]> =>
+    (await apiClient.get('/workflows/deliveries', { params: organizationId ? { organizationId } : undefined })).data.data,
+  retryDelivery: async (id: number, organizationId?: number): Promise<CommunicationDeliveryDto> =>
+    (await apiClient.post(`/workflows/deliveries/${id}/retry`, null, { params: organizationId ? { organizationId } : undefined })).data.data,
+
+  // SLA & Escalation
+  listEscalationPolicies: async (organizationId?: number): Promise<EscalationPolicyDto[]> =>
+    (await apiClient.get('/workflows/escalations/policies', { params: organizationId ? { organizationId } : undefined })).data.data,
+  createEscalationPolicy: async (payload: {
+    organizationId?: number;
+    name: string;
+    targetType: string;
+    slaHours: number;
+    reminderIntervalHours: number;
+    escalateToRole: string;
+    escalateToEmail: string;
+    notifyChannels?: string;
+  }): Promise<EscalationPolicyDto> => (await apiClient.post('/workflows/escalations/policies', payload)).data.data,
+  listEscalationHistory: async (organizationId?: number): Promise<EscalationHistoryDto[]> =>
+    (await apiClient.get('/workflows/escalations/history', { params: organizationId ? { organizationId } : undefined })).data.data,
+  sweepSlas: async (organizationId?: number): Promise<EscalationHistoryDto[]> =>
+    (await apiClient.post('/workflows/escalations/sweep', null, { params: organizationId ? { organizationId } : undefined })).data.data,
+  resolveEscalation: async (id: number, organizationId?: number): Promise<EscalationHistoryDto> =>
+    (await apiClient.post(`/workflows/escalations/${id}/resolve`, null, { params: organizationId ? { organizationId } : undefined })).data.data,
+
+  // Analytics & Audit
+  getAnalytics: async (organizationId?: number): Promise<WorkflowAnalyticsDto> =>
+    (await apiClient.get('/workflows/analytics', { params: organizationId ? { organizationId } : undefined })).data.data,
+  listAuditEvents: async (organizationId?: number): Promise<WorkflowAuditEventDto[]> =>
+    (await apiClient.get('/workflows/audit-events', { params: organizationId ? { organizationId } : undefined })).data.data,
+};

@@ -34,6 +34,10 @@ import {
   Palette,
   Handshake,
   Store,
+  GitPullRequest,
+  PlayCircle,
+  BellRing,
+  Mail,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
@@ -67,6 +71,19 @@ const navGroups: NavGroup[] = [
       { label: 'Candidates', to: '/candidates', icon: Users },
       { label: 'Applications', to: '/applications', icon: FileText },
       { label: 'ATS Pipeline', to: '/pipeline', icon: GitBranch },
+    ],
+  },
+  {
+    title: 'WORKFLOW OPS',
+    items: [
+      { label: 'Workflows & Rules', to: '/workflows', icon: Workflow },
+      { label: 'Workflow Builder', to: '/workflows/builder', icon: GitBranch },
+      { label: 'Executions', to: '/workflows/executions', icon: PlayCircle },
+      { label: 'Approval Chains', to: '/workflows/approvals', icon: GitPullRequest },
+      { label: 'Pending Approvals', to: '/workflows/pending-approvals', icon: ClipboardCheck },
+      { label: 'SLA & Escalations', to: '/workflows/escalations', icon: BellRing },
+      { label: 'Comm Templates', to: '/workflows/templates', icon: Mail },
+      { label: 'Workflow Analytics', to: '/workflows/analytics', icon: BarChart3 },
     ],
   },
   {

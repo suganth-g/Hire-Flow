@@ -24,7 +24,9 @@ test('Phase 11 routes and sidebar modules are registered', () => {
 
   for (const routePath of [
     '/onboarding', '/billing', '/support', '/privacy', '/admin', '/ai/recruitment-hub', '/ai/workflows-copilot', '/admin/ai',
-    '/developer', '/marketplace', '/enterprise/whitelabel-sso', '/partners', '/admin/marketplace'
+    '/developer', '/marketplace', '/enterprise/whitelabel-sso', '/partners', '/admin/marketplace',
+    '/workflows', '/workflows/builder', '/workflows/executions', '/workflows/approvals',
+    '/workflows/pending-approvals', '/workflows/escalations', '/workflows/templates', '/workflows/analytics'
   ]) {
     assert.ok(routes.includes(`path="${routePath}"`), `Missing route: ${routePath}`);
     assert.ok(sidebar.includes(`to: '${routePath}'`), `Missing sidebar link: ${routePath}`);
@@ -46,7 +48,7 @@ test('Frontend pages contain zero mock data imports and zero legacy dark backgro
 
 test('Phase 11 & 12 API client defines all required enterprise and AI modules', () => {
   const api = fs.readFileSync(path.join(root, 'src/services/hireflowApi.ts'), 'utf8');
-  for (const symbol of ['subscriptionApi', 'billingApi', 'onboardingApi', 'supportApi', 'platformOpsApi', 'privacyApi', 'applicationsApi', 'phase12AiApi', 'aiAdminApi', 'ecosystemApi']) {
+  for (const symbol of ['subscriptionApi', 'billingApi', 'onboardingApi', 'supportApi', 'platformOpsApi', 'privacyApi', 'applicationsApi', 'phase12AiApi', 'aiAdminApi', 'ecosystemApi', 'workflowOpsApi']) {
     assert.ok(api.includes(`export const ${symbol}`), `Missing API module: ${symbol}`);
   }
 });
@@ -62,4 +64,40 @@ test('Production deployment files enforce internal DB isolation and non-root con
 
   const frontendDocker = fs.readFileSync(path.join(root, 'Dockerfile.frontend'), 'utf8');
   assert.ok(frontendDocker.includes('USER appuser'), 'Frontend nginx container must run as non-root');
+});
+
+test('Phase 18 workflow builder, execution, approvals, SLA, and template UI modules are complete', () => {
+  const requiredPages = [
+    'src/pages/Workflows/WorkflowManagementPage.tsx',
+    'src/pages/Workflows/WorkflowBuilderPage.tsx',
+    'src/pages/Workflows/WorkflowExecutionPage.tsx',
+    'src/pages/Workflows/WorkflowExecutionDetailsPage.tsx',
+    'src/pages/Workflows/ApprovalManagementPage.tsx',
+    'src/pages/Workflows/PendingApprovalsPage.tsx',
+    'src/pages/Workflows/EscalationManagementPage.tsx',
+    'src/pages/Workflows/CommunicationTemplatePage.tsx',
+    'src/pages/Workflows/RecruitmentAutomationAnalyticsPage.tsx',
+  ];
+  for (const rel of requiredPages) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `Missing Phase 18 page: ${rel}`);
+  }
+
+  const builder = fs.readFileSync(path.join(root, 'src/pages/Workflows/WorkflowBuilderPage.tsx'), 'utf8');
+  for (const nodeType of [
+    'START', 'APPLICATION_RECEIVED', 'RESUME_REVIEW', 'ELIGIBILITY_CHECK',
+    'RECRUITER_SCREENING', 'CODING_ASSESSMENT', 'TECHNICAL_INTERVIEW', 'HR_INTERVIEW',
+    'HIRING_MANAGER_REVIEW', 'APPROVAL', 'OFFER_PREPARATION', 'MANUAL_DECISION', 'NOTIFICATION', 'END',
+  ]) {
+    assert.ok(builder.includes(`'${nodeType}'`), `Missing node type ${nodeType} in WorkflowBuilderPage`);
+  }
+
+  const approvals = fs.readFileSync(path.join(root, 'src/pages/Workflows/PendingApprovalsPage.tsx'), 'utf8');
+  assert.ok(approvals.includes('REJECTED') && approvals.includes('rejectionReason'), 'Rejection requires reason');
+  assert.ok(approvals.includes('DELEGATED'), 'PendingApprovalsPage must support delegation');
+
+  const execDetail = fs.readFileSync(path.join(root, 'src/pages/Workflows/WorkflowExecutionDetailsPage.tsx'), 'utf8');
+  assert.ok(execDetail.includes('WAITING_MANUAL_DECISION') && execDetail.includes('PROCEED'), 'Execution details must support human decision gate');
+
+  const templates = fs.readFileSync(path.join(root, 'src/pages/Workflows/CommunicationTemplatePage.tsx'), 'utf8');
+  assert.ok(templates.includes('PROVIDER_NOT_CONFIGURED'), 'Template page must display unconfigured SMTP honestly');
 });
