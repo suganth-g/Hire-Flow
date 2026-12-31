@@ -26,7 +26,9 @@ test('Phase 11 routes and sidebar modules are registered', () => {
     '/onboarding', '/billing', '/support', '/privacy', '/admin', '/ai/recruitment-hub', '/ai/workflows-copilot', '/admin/ai',
     '/developer', '/marketplace', '/enterprise/whitelabel-sso', '/partners', '/admin/marketplace',
     '/workflows', '/workflows/builder', '/workflows/executions', '/workflows/approvals',
-    '/workflows/pending-approvals', '/workflows/escalations', '/workflows/templates', '/workflows/analytics'
+    '/workflows/pending-approvals', '/workflows/escalations', '/workflows/templates', '/workflows/analytics',
+    '/crm', '/crm/pools', '/crm/sources', '/crm/engagement', '/crm/rediscovery',
+    '/crm/campaigns', '/crm/referrals', '/crm/recruiter-activity', '/crm/privacy', '/crm/analytics'
   ]) {
     assert.ok(routes.includes(`path="${routePath}"`), `Missing route: ${routePath}`);
     assert.ok(sidebar.includes(`to: '${routePath}'`), `Missing sidebar link: ${routePath}`);
@@ -48,7 +50,7 @@ test('Frontend pages contain zero mock data imports and zero legacy dark backgro
 
 test('Phase 11 & 12 API client defines all required enterprise and AI modules', () => {
   const api = fs.readFileSync(path.join(root, 'src/services/hireflowApi.ts'), 'utf8');
-  for (const symbol of ['subscriptionApi', 'billingApi', 'onboardingApi', 'supportApi', 'platformOpsApi', 'privacyApi', 'applicationsApi', 'phase12AiApi', 'aiAdminApi', 'ecosystemApi', 'workflowOpsApi']) {
+  for (const symbol of ['subscriptionApi', 'billingApi', 'onboardingApi', 'supportApi', 'platformOpsApi', 'privacyApi', 'applicationsApi', 'phase12AiApi', 'aiAdminApi', 'ecosystemApi', 'workflowOpsApi', 'crmApi']) {
     assert.ok(api.includes(`export const ${symbol}`), `Missing API module: ${symbol}`);
   }
 });
@@ -100,4 +102,30 @@ test('Phase 18 workflow builder, execution, approvals, SLA, and template UI modu
 
   const templates = fs.readFileSync(path.join(root, 'src/pages/Workflows/CommunicationTemplatePage.tsx'), 'utf8');
   assert.ok(templates.includes('PROVIDER_NOT_CONFIGURED'), 'Template page must display unconfigured SMTP honestly');
+});
+
+test('Phase 19 Talent Acquisition CRM, Pools, Rediscovery, and Privacy UI modules are complete', () => {
+  const appRoutes = fs.readFileSync(path.join(root, 'src/routes/AppRoutes.tsx'), 'utf8');
+  for (const crmPage of [
+    'TalentAcquisitionCRMPage.tsx',
+    'CandidateCRMProfilePage.tsx',
+    'TalentPoolManagementPage.tsx',
+    'TalentPoolDetailsPage.tsx',
+    'CandidateSourcingPage.tsx',
+    'CandidateEngagementCenterPage.tsx',
+    'TalentRediscoveryPage.tsx',
+    'RecruitmentCampaignPage.tsx',
+    'ReferralManagementPage.tsx',
+    'RecruiterActivityDashboard.tsx',
+    'CandidatePrivacyCenter.tsx',
+    'CRMAnalyticsDashboard.tsx',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, 'src/pages/CRM', crmPage)), `Missing CRM page ${crmPage}`);
+  }
+  assert.ok(appRoutes.includes('/crm/candidates/:id'), 'Missing /crm/candidates/:id route');
+  assert.ok(appRoutes.includes('/crm/pools/:id'), 'Missing /crm/pools/:id route');
+  const engagementPage = fs.readFileSync(path.join(root, 'src/pages/CRM/CandidateEngagementCenterPage.tsx'), 'utf8');
+  assert.ok(engagementPage.includes('PROVIDER_NOT_CONFIGURED'), 'Engagement page must display unconfigured SMTP honestly');
+  const rediscoveryPage = fs.readFileSync(path.join(root, 'src/pages/CRM/TalentRediscoveryPage.tsx'), 'utf8');
+  assert.ok(rediscoveryPage.includes('override') || rediscoveryPage.includes('OVERRIDE'), 'Talent Rediscovery must support human override');
 });

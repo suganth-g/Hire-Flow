@@ -38,6 +38,16 @@ import {
   PlayCircle,
   BellRing,
   Mail,
+  Users as CrmUsersIcon,
+  Layers as CrmLayersIcon,
+  Compass as CrmCompassIcon,
+  MessageSquare as CrmMessageIcon,
+  Sparkles as CrmSparklesIcon,
+  Megaphone as CrmMegaphoneIcon,
+  UserPlus as CrmUserPlusIcon,
+  ClipboardList as CrmClipboardIcon,
+  ShieldCheck as CrmShieldIcon,
+  BarChart3 as CrmBarChartIcon,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
@@ -84,6 +94,21 @@ const navGroups: NavGroup[] = [
       { label: 'SLA & Escalations', to: '/workflows/escalations', icon: BellRing },
       { label: 'Comm Templates', to: '/workflows/templates', icon: Mail },
       { label: 'Workflow Analytics', to: '/workflows/analytics', icon: BarChart3 },
+    ],
+  },
+  {
+    title: 'TALENT CRM',
+    items: [
+      { label: 'Talent CRM', to: '/crm', icon: CrmUsersIcon },
+      { label: 'Talent Pools', to: '/crm/pools', icon: CrmLayersIcon },
+      { label: 'Candidate Sourcing', to: '/crm/sources', icon: CrmCompassIcon },
+      { label: 'Engagement Center', to: '/crm/engagement', icon: CrmMessageIcon },
+      { label: 'Talent Rediscovery', to: '/crm/rediscovery', icon: CrmSparklesIcon },
+      { label: 'Campaigns', to: '/crm/campaigns', icon: CrmMegaphoneIcon },
+      { label: 'Referrals', to: '/crm/referrals', icon: CrmUserPlusIcon },
+      { label: 'Recruiter Activity', to: '/crm/recruiter-activity', icon: CrmClipboardIcon },
+      { label: 'Privacy Center', to: '/crm/privacy', icon: CrmShieldIcon },
+      { label: 'CRM Analytics', to: '/crm/analytics', icon: CrmBarChartIcon },
     ],
   },
   {

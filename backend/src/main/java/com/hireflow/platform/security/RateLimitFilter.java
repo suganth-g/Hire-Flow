@@ -72,6 +72,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (path.startsWith("/api/v1/coding/")) return "coding";
         if (path.startsWith("/api/v1/ai/")) return "ai";
         if (path.startsWith("/api/v1/workflows/")) return "workflows";
+        if (path.startsWith("/api/v1/crm/")) return "crm";
         if (path.startsWith("/api/v1/billing/checkout")) return "billing";
         return null;
     }

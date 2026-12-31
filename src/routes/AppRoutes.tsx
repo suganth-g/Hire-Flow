@@ -47,6 +47,18 @@ import { PendingApprovalsPage } from '@/pages/Workflows/PendingApprovalsPage';
 import { EscalationManagementPage } from '@/pages/Workflows/EscalationManagementPage';
 import { CommunicationTemplatePage } from '@/pages/Workflows/CommunicationTemplatePage';
 import { RecruitmentAutomationAnalyticsPage } from '@/pages/Workflows/RecruitmentAutomationAnalyticsPage';
+import { TalentAcquisitionCRMPage } from '@/pages/CRM/TalentAcquisitionCRMPage';
+import { CandidateCRMProfilePage } from '@/pages/CRM/CandidateCRMProfilePage';
+import { TalentPoolManagementPage } from '@/pages/CRM/TalentPoolManagementPage';
+import { TalentPoolDetailsPage } from '@/pages/CRM/TalentPoolDetailsPage';
+import { CandidateSourcingPage } from '@/pages/CRM/CandidateSourcingPage';
+import { CandidateEngagementCenterPage } from '@/pages/CRM/CandidateEngagementCenterPage';
+import { TalentRediscoveryPage } from '@/pages/CRM/TalentRediscoveryPage';
+import { RecruitmentCampaignPage } from '@/pages/CRM/RecruitmentCampaignPage';
+import { ReferralManagementPage } from '@/pages/CRM/ReferralManagementPage';
+import { RecruiterActivityDashboard } from '@/pages/CRM/RecruiterActivityDashboard';
+import { CandidatePrivacyCenter } from '@/pages/CRM/CandidatePrivacyCenter';
+import { CRMAnalyticsDashboard } from '@/pages/CRM/CRMAnalyticsDashboard';
 
 const RootLanding: React.FC = () => {
   const { isAuthenticated } = useAuth();
@@ -105,6 +117,18 @@ export const AppRoutes: React.FC = () => {
           <Route path="/workflows/escalations" element={<EscalationManagementPage />} />
           <Route path="/workflows/templates" element={<CommunicationTemplatePage />} />
           <Route path="/workflows/analytics" element={<RecruitmentAutomationAnalyticsPage />} />
+          <Route path="/crm" element={<TalentAcquisitionCRMPage />} />
+          <Route path="/crm/candidates/:id" element={<CandidateCRMProfilePage />} />
+          <Route path="/crm/pools" element={<TalentPoolManagementPage />} />
+          <Route path="/crm/pools/:id" element={<TalentPoolDetailsPage />} />
+          <Route path="/crm/sources" element={<CandidateSourcingPage />} />
+          <Route path="/crm/engagement" element={<CandidateEngagementCenterPage />} />
+          <Route path="/crm/rediscovery" element={<TalentRediscoveryPage />} />
+          <Route path="/crm/campaigns" element={<RecruitmentCampaignPage />} />
+          <Route path="/crm/referrals" element={<ReferralManagementPage />} />
+          <Route path="/crm/recruiter-activity" element={<RecruiterActivityDashboard />} />
+          <Route path="/crm/privacy" element={<CandidatePrivacyCenter />} />
+          <Route path="/crm/analytics" element={<CRMAnalyticsDashboard />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

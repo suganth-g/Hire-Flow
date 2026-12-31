@@ -2107,3 +2107,386 @@ export const workflowOpsApi = {
   listAuditEvents: async (organizationId?: number): Promise<WorkflowAuditEventDto[]> =>
     (await apiClient.get('/workflows/audit-events', { params: organizationId ? { organizationId } : undefined })).data.data,
 };
+
+// Phase 19: Talent Acquisition CRM & Candidate Relationship Management
+export interface PagedCrmResult<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+export interface CandidateCrmSummaryDto {
+  id: number;
+  organizationId: number;
+  userId?: number;
+  fullName: string;
+  email: string;
+  phone?: string;
+  location?: string;
+  headline?: string;
+  skills?: string;
+  experienceYears: number;
+  availabilityStatus: string;
+  interestLevel: string;
+  primarySource: string;
+  assignedRecruiterEmail?: string;
+  engagementStatus: string;
+  engagementScore: number;
+  engagementSummary?: string;
+  profileVisibility: string;
+  tags: string[];
+  duplicateWarning?: string;
+  lastEngagedAt?: string;
+  archivedAt?: string;
+  updatedAt: string;
+}
+
+export interface TalentPoolSummaryDto {
+  id: number;
+  organizationId: number;
+  name: string;
+  category: string;
+  customCategory: boolean;
+  description?: string;
+  tags?: string;
+  visibility: string;
+  allowedRoles: string[];
+  ownerEmail: string;
+  status: string;
+  memberCount: number;
+  updatedAt: string;
+}
+
+export interface TalentPoolMemberDto {
+  membershipId: number;
+  candidateProfileId: number;
+  fullName: string;
+  email: string;
+  headline?: string;
+  skills?: string;
+  availabilityNote?: string;
+  interestStatus: string;
+  lastEngagedAt?: string;
+}
+
+export interface TalentPoolDetailDto {
+  pool: TalentPoolSummaryDto;
+  members: TalentPoolMemberDto[];
+}
+
+export interface CandidateSourceDto {
+  id: number;
+  candidateProfileId: number;
+  sourceType: string;
+  sourceName: string;
+  campaignName?: string;
+  referrerEmail?: string;
+  conversionStage: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface SourcePerformanceDto {
+  sourceType: string;
+  sourcedCount: number;
+  appliedCount: number;
+  interviewedCount: number;
+  hiredCount: number;
+  applicationConversionPercent: number;
+  interviewConversionPercent: number;
+  hireConversionPercent: number;
+}
+
+export interface EngagementEventDto {
+  id: number;
+  candidateProfileId: number;
+  channel: string;
+  direction: string;
+  subject: string;
+  messageExcerpt?: string;
+  deliveryStatus: string;
+  providerError?: string;
+  actorEmail: string;
+  occurredAt: string;
+}
+
+export interface CommunicationPrefDto {
+  candidateProfileId: number;
+  emailOptIn: boolean;
+  inAppOptIn: boolean;
+  campaignOptIn: boolean;
+  preferredChannel: string;
+  doNotContact: boolean;
+  updatedByEmail?: string;
+  updatedAt?: string;
+}
+
+export interface ConsentRecordDto {
+  id: number;
+  candidateProfileId: number;
+  consentPurpose: string;
+  granted: boolean;
+  consentSource: string;
+  notes?: string;
+  recordedByEmail: string;
+  recordedAt: string;
+  withdrawnAt?: string;
+}
+
+export interface PrivacyRequestDto {
+  id: number;
+  candidateProfileId: number;
+  candidateEmail: string;
+  requestType: string;
+  status: string;
+  requestedByEmail: string;
+  exportPayloadJson?: string;
+  resolutionNotes?: string;
+  processedByEmail?: string;
+  completedAt?: string;
+  createdAt: string;
+}
+
+export interface CandidateCrmDetailDto {
+  profile: CandidateCrmSummaryDto;
+  avatarUrl?: string;
+  resumeUrl?: string;
+  portfolioUrl?: string;
+  linkedinUrl?: string;
+  githubUrl?: string;
+  currentCompany?: string;
+  currentTitle?: string;
+  workExperience?: string;
+  education?: string;
+  notes: Array<{ id: number; authorEmail: string; noteBody: string; visibility: string; createdAt: string }>;
+  activities: Array<{ id: number; activityType: string; subject: string; details?: string; outcome?: string; actorEmail: string; occurredAt: string }>;
+  relationships: Array<{ id: number; relatedResourceType: string; relatedResourceId: number; relationshipLabel: string; status: string; createdAt: string }>;
+  sources: CandidateSourceDto[];
+  talentPools: TalentPoolSummaryDto[];
+  engagements: EngagementEventDto[];
+  communicationPreferences: CommunicationPrefDto;
+  consents: ConsentRecordDto[];
+  tasks: RecruiterTaskDto[];
+}
+
+export interface RediscoveryMatchDto {
+  resultId: number;
+  candidateProfileId: number;
+  candidateName: string;
+  headline?: string;
+  location?: string;
+  experienceYears: number;
+  availabilityStatus: string;
+  interestLevel: string;
+  relevanceScore: number;
+  matchedSkills: string[];
+  missingSkills: string[];
+  missingInfoNote: string;
+  evidenceExplanation: string;
+  overrideStatus: string;
+  overriddenByEmail?: string;
+  overrideNotes?: string;
+}
+
+export interface SavedSearchDto {
+  id: number;
+  name: string;
+  queryText?: string;
+  skillsCsv?: string;
+  minExperienceYears?: number;
+  location?: string;
+  jobId?: number;
+  poolId?: number;
+  createdByEmail: string;
+  lastRunAt?: string;
+  lastResultCount: number;
+}
+
+export interface RediscoveryResponseDto {
+  savedSearchId?: number;
+  matches: RediscoveryMatchDto[];
+  recommendedPools: TalentPoolSummaryDto[];
+}
+
+export interface CampaignDto {
+  id: number;
+  organizationId: number;
+  name: string;
+  campaignType: string;
+  objective?: string;
+  status: string;
+  targetPoolIds: number[];
+  associatedJobIds: number[];
+  assignedRecruiters: string[];
+  memberCount: number;
+  applicationsGenerated: number;
+  interviewConversions: number;
+  createdByEmail: string;
+  updatedAt: string;
+}
+
+export interface ReferralDto {
+  id: number;
+  organizationId: number;
+  candidateProfileId?: number;
+  candidateName: string;
+  candidateEmail: string;
+  jobId?: number;
+  jobTitle: string;
+  referrerEmail: string;
+  assignedRecruiterEmail?: string;
+  referralStatus: string;
+  comments?: string;
+  confidentialFieldsRedacted: boolean;
+  createdAt: string;
+}
+
+export interface ReferralDashboardDto {
+  totalReferrals: number;
+  pendingReferrals: number;
+  underReviewReferrals: number;
+  interviewStageReferrals: number;
+  completedReferrals: number;
+  referrals: ReferralDto[];
+}
+
+export interface RecruiterTaskDto {
+  id: number;
+  organizationId: number;
+  candidateProfileId?: number;
+  candidateName?: string;
+  campaignId?: number;
+  taskKind: string;
+  title: string;
+  description?: string;
+  assignedToEmail: string;
+  priority: string;
+  status: string;
+  dueAt?: string;
+  reminderSent: boolean;
+  completedAt?: string;
+  createdAt: string;
+}
+
+export interface CrmAnalyticsDto {
+  totalCandidateProfiles: number;
+  activeCandidates: number;
+  archivedCandidates: number;
+  newCandidatesLast30Days: number;
+  totalTalentPools: number;
+  activeCampaigns: number;
+  totalReferrals: number;
+  openTasksCount: number;
+  completedTasksCount: number;
+  consentWithdrawnCount: number;
+  candidatesBySource: Record<string, number>;
+  candidatesByPool: Record<string, number>;
+  topSkillsCount: Record<string, number>;
+  deliveryStatusCounts: Record<string, number>;
+  referralStatusCounts: Record<string, number>;
+  sourceConversionFunnel: SourcePerformanceDto[];
+  recruiterWorkload: Array<{ recruiterEmail: string; assignedCandidates: number; openTasks: number; completedTasks: number }>;
+  generatedAt: string;
+}
+
+export const crmApi = {
+  // Candidate CRM
+  listCandidates: async (params?: {
+    search?: string; status?: string; source?: string; page?: number; size?: number; sortDir?: string; organizationId?: number;
+  }): Promise<PagedCrmResult<CandidateCrmSummaryDto>> =>
+    (await apiClient.get('/crm/candidates', { params })).data.data,
+  createCandidate: async (payload: Record<string, unknown>): Promise<CandidateCrmSummaryDto> =>
+    (await apiClient.post('/crm/candidates', payload)).data.data,
+  getCandidateDetail: async (id: number, organizationId?: number): Promise<CandidateCrmDetailDto> =>
+    (await apiClient.get(`/crm/candidates/${id}`, { params: organizationId ? { organizationId } : undefined })).data.data,
+  updateCandidate: async (id: number, payload: Record<string, unknown>): Promise<CandidateCrmSummaryDto> =>
+    (await apiClient.put(`/crm/candidates/${id}`, payload)).data.data,
+  archiveCandidate: async (id: number, organizationId?: number): Promise<CandidateCrmSummaryDto> =>
+    (await apiClient.post(`/crm/candidates/${id}/archive`, null, { params: organizationId ? { organizationId } : undefined })).data.data,
+  restoreCandidate: async (id: number, organizationId?: number): Promise<CandidateCrmSummaryDto> =>
+    (await apiClient.post(`/crm/candidates/${id}/restore`, null, { params: organizationId ? { organizationId } : undefined })).data.data,
+  addTag: async (id: number, tagName: string, organizationId?: number): Promise<string[]> =>
+    (await apiClient.post(`/crm/candidates/${id}/tags`, { tagName, organizationId })).data.data,
+  addNote: async (id: number, noteBody: string, visibility = 'TEAM', organizationId?: number) =>
+    (await apiClient.post(`/crm/candidates/${id}/notes`, { noteBody, visibility, organizationId })).data.data,
+  addActivity: async (id: number, payload: { activityType: string; subject: string; details?: string; outcome?: string; organizationId?: number }) =>
+    (await apiClient.post(`/crm/candidates/${id}/activities`, payload)).data.data,
+  linkJob: async (id: number, jobId: number, notes?: string, organizationId?: number) =>
+    (await apiClient.post(`/crm/candidates/${id}/link-job`, { jobId, notes, organizationId })).data.data,
+
+  // Talent Pools & Sourcing
+  listPools: async (params?: { search?: string; category?: string; organizationId?: number }): Promise<TalentPoolSummaryDto[]> =>
+    (await apiClient.get('/crm/pools', { params })).data.data,
+  createPool: async (payload: Record<string, unknown>): Promise<TalentPoolSummaryDto> =>
+    (await apiClient.post('/crm/pools', payload)).data.data,
+  updatePool: async (poolId: number, payload: Record<string, unknown>): Promise<TalentPoolSummaryDto> =>
+    (await apiClient.put(`/crm/pools/${poolId}`, payload)).data.data,
+  archivePool: async (poolId: number, organizationId?: number): Promise<TalentPoolSummaryDto> =>
+    (await apiClient.post(`/crm/pools/${poolId}/archive`, null, { params: organizationId ? { organizationId } : undefined })).data.data,
+  getPoolDetail: async (poolId: number, organizationId?: number): Promise<TalentPoolDetailDto> =>
+    (await apiClient.get(`/crm/pools/${poolId}`, { params: organizationId ? { organizationId } : undefined })).data.data,
+  assignPoolMembers: async (poolId: number, payload: { candidateProfileIds: number[]; availabilityNote?: string; interestStatus?: string; organizationId?: number }): Promise<TalentPoolDetailDto> =>
+    (await apiClient.post(`/crm/pools/${poolId}/members`, payload)).data.data,
+  removePoolMember: async (poolId: number, candidateProfileId: number, organizationId?: number) =>
+    (await apiClient.delete(`/crm/pools/${poolId}/members/${candidateProfileId}`, { params: organizationId ? { organizationId } : undefined })).data.data,
+  listSources: async (organizationId?: number): Promise<CandidateSourceDto[]> =>
+    (await apiClient.get('/crm/sources', { params: organizationId ? { organizationId } : undefined })).data.data,
+  recordSource: async (payload: Record<string, unknown>): Promise<CandidateSourceDto> =>
+    (await apiClient.post('/crm/sources', payload)).data.data,
+  getSourcePerformance: async (organizationId?: number): Promise<SourcePerformanceDto[]> =>
+    (await apiClient.get('/crm/sources/performance', { params: organizationId ? { organizationId } : undefined })).data.data,
+
+  // Engagement & Privacy
+  listEngagement: async (candidateProfileId?: number, organizationId?: number): Promise<EngagementEventDto[]> =>
+    (await apiClient.get('/crm/engagement/timeline', { params: { ...(candidateProfileId ? { candidateProfileId } : {}), ...(organizationId ? { organizationId } : {}) } })).data.data,
+  sendOutreach: async (payload: { candidateProfileId: number; channel: string; templateKey?: string; subject: string; message: string; campaignMessage?: boolean; organizationId?: number }): Promise<EngagementEventDto> =>
+    (await apiClient.post('/crm/engagement/send', payload)).data.data,
+  logManualInteraction: async (payload: { candidateProfileId: number; channel: string; direction: string; subject: string; messageExcerpt: string; organizationId?: number }): Promise<EngagementEventDto> =>
+    (await apiClient.post('/crm/engagement/manual', payload)).data.data,
+  updatePreferences: async (candidateProfileId: number, payload: Record<string, unknown>): Promise<CommunicationPrefDto> =>
+    (await apiClient.put(`/crm/privacy/candidates/${candidateProfileId}/preferences`, payload)).data.data,
+  recordConsent: async (payload: { candidateProfileId: number; consentPurpose: string; granted: boolean; notes?: string; consentSource?: string; organizationId?: number }): Promise<ConsentRecordDto> =>
+    (await apiClient.post('/crm/privacy/consents', payload)).data.data,
+  listPrivacyRequests: async (organizationId?: number): Promise<PrivacyRequestDto[]> =>
+    (await apiClient.get('/crm/privacy/requests', { params: organizationId ? { organizationId } : undefined })).data.data,
+  submitPrivacyRequest: async (payload: { candidateProfileId: number; requestType: string; notes?: string; organizationId?: number }): Promise<PrivacyRequestDto> =>
+    (await apiClient.post('/crm/privacy/requests', payload)).data.data,
+
+  // Rediscovery
+  searchRediscovery: async (payload: Record<string, unknown>): Promise<RediscoveryResponseDto> =>
+    (await apiClient.post('/crm/rediscovery/search', payload)).data.data,
+  overrideRediscovery: async (resultId: number, overrideStatus: string, notes?: string, organizationId?: number): Promise<RediscoveryMatchDto> =>
+    (await apiClient.post(`/crm/rediscovery/results/${resultId}/override`, { overrideStatus, notes, organizationId })).data.data,
+  listSavedSearches: async (organizationId?: number): Promise<SavedSearchDto[]> =>
+    (await apiClient.get('/crm/rediscovery/saved-searches', { params: organizationId ? { organizationId } : undefined })).data.data,
+  rerunSavedSearch: async (id: number, organizationId?: number): Promise<RediscoveryResponseDto> =>
+    (await apiClient.post(`/crm/rediscovery/saved-searches/${id}/rerun`, null, { params: organizationId ? { organizationId } : undefined })).data.data,
+
+  // Campaigns, Referrals, Tasks & Analytics
+  listCampaigns: async (organizationId?: number): Promise<CampaignDto[]> =>
+    (await apiClient.get('/crm/campaigns', { params: organizationId ? { organizationId } : undefined })).data.data,
+  createCampaign: async (payload: Record<string, unknown>): Promise<CampaignDto> =>
+    (await apiClient.post('/crm/campaigns', payload)).data.data,
+  updateCampaignStatus: async (id: number, status: string, organizationId?: number): Promise<CampaignDto> =>
+    (await apiClient.put(`/crm/campaigns/${id}/status`, { status, organizationId })).data.data,
+  dispatchCampaignOutreach: async (id: number, payload: { candidateProfileIds: number[]; channel: string; subject: string; message: string; organizationId?: number }) =>
+    (await apiClient.post(`/crm/campaigns/${id}/outreach`, payload)).data.data,
+  getReferralDashboard: async (organizationId?: number): Promise<ReferralDashboardDto> =>
+    (await apiClient.get('/crm/referrals', { params: organizationId ? { organizationId } : undefined })).data.data,
+  submitReferral: async (payload: Record<string, unknown>): Promise<ReferralDto> =>
+    (await apiClient.post('/crm/referrals', payload)).data.data,
+  updateReferralStatus: async (id: number, referralStatus: string, assignedRecruiterEmail?: string, organizationId?: number): Promise<ReferralDto> =>
+    (await apiClient.put(`/crm/referrals/${id}/status`, { referralStatus, assignedRecruiterEmail, organizationId })).data.data,
+  listTasks: async (params?: { status?: string; assigneeEmail?: string; organizationId?: number }): Promise<RecruiterTaskDto[]> =>
+    (await apiClient.get('/crm/tasks', { params })).data.data,
+  createTask: async (payload: Record<string, unknown>): Promise<RecruiterTaskDto> =>
+    (await apiClient.post('/crm/tasks', payload)).data.data,
+  completeTask: async (id: number, organizationId?: number): Promise<RecruiterTaskDto> =>
+    (await apiClient.post(`/crm/tasks/${id}/complete`, null, { params: organizationId ? { organizationId } : undefined })).data.data,
+  getAnalytics: async (organizationId?: number): Promise<CrmAnalyticsDto> =>
+    (await apiClient.get('/crm/analytics', { params: organizationId ? { organizationId } : undefined })).data.data,
+  listAuditEvents: async (organizationId?: number) =>
+    (await apiClient.get('/crm/audit-events', { params: organizationId ? { organizationId } : undefined })).data.data,
+};
